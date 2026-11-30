@@ -49,24 +49,21 @@ abstract, which published results it supersedes: the 100% detection rates for 20
 (AIAI Table 3, JRFM Table 5), the magnitude-growth statement, and the 2021-2023 rates, because 39 earlier days before
 2023-09-29 are also call-only (they lie in 332 of 911 published windows; replacing them changes 46 verdicts of the
 rule). It also says that the 2024-versus-2020 baseline contrast of the earlier papers was run with calendar dates
-visible. **No correction has yet been filed with the publishers.** We will file one, and until then the article and
-the corrections page of the repository (`docs/papers/CORRECTIONS.md`) are the public record. The article is a
-research article with a data statement, not a correction notice.
-<!-- TODO(authors): decide whether to say here when and to whom the formal notices (JRFM, Springer) will go. -->
+visible. **No correction has yet been filed with the publishers.** We will file one with both (the journal, MDPI, and the
+publisher of the proceedings, Springer); no date is set, and until then the article and the corrections page of the
+repository (`docs/papers/CORRECTIONS.md`) are the public record. The article is a research article with a data
+statement, not a correction notice.
 
 **Data, code and the use of AI tools.** Code, condensed per-window tables and every result file are available at
 https://github.com/iAmGiG/gex-llm-patterns. The full tables (inputs, labels and model answers) will be deposited at
 Zenodo. <!-- TODO(authors): DOI once the record is created (issue #274); the vendor's terms allow the deposit (D-31). --> The
 options data come from Alpha Vantage under a premium subscription whose terms permit this use; the raw option chains
 are not part of the deposit because of their size. gpt-6-luna is the object of the study. As stated in the
-Acknowledgments, the authors used Claude Code to write and run the analysis code, to draft and revise the text and to
-check the manuscript against the stored results; they decided the design, the analyses reported and the conclusions, and
-they take full responsibility for the content.
+Acknowledgments and in Methods, the authors used Anthropic's Claude to write and run the analysis code and to draft and
+check the text, and they take full responsibility for the content.
 
 The manuscript has not been published and is not under consideration elsewhere. All authors have approved the
 submission and declare no conflict of interest. The study received no external funding.
-<!-- TODO(authors): confirm, and decide whether to ask here for the APC discount the invitation offers to invited
-     authors without funding. -->
 
 Sincerely,
 

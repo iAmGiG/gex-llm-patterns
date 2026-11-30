@@ -53,6 +53,7 @@
 | D-34 | 2026-11-23 | Decoding control | Temperature 0 on the published inputs for gpt-oss-20b and Llama 3.1 8B; neither result changes |
 | D-35 | 2026-11-24 | The article as the public notice | Section 1.1 states which published results the article supersedes (D-20 amended); no correction filed with the publishers yet; 39 earlier call-only days reproduced in `05_report.py` |
 | D-36 | 2026-11-24 | Analyses added after the runs | Supplement S9 (moving-block intervals, the 5-point margin, contested windows, put-weight grid, scale-free thresholds, same-day-expiry pairs, lineage) and the later-date repeats were added after the runs and are exploratory; the article lists what was fixed before the runs |
+| D-37 | 2026-11-25 | Back matter and submission choices | Author roles as in the JRFM article; a short statement on the use of Anthropic's Claude in the acknowledgments and one sentence in Methods; Paper B goes to the same Special Issue; the cover letter does not mention the fee |
 | Q-01 | closed 2026-10-29 | QQQ and IWM floor effect | Closed by D-18 |
 | Q-02 | open | Wording and notices | What the Electronics paper says about the defect; which notices go to which venue and when; the status of AIAI |
 | Q-03 | open | Spend | Confirm spend for priority 2 and 3 (and optional 4) once the pilot cost is known; the upper estimate with the scaled arms is above the hard stop |
@@ -451,6 +452,14 @@
 - Encoded in: `scripts/validation/electronics/stored_analyses.py` (results `results/stored_*.csv`), `latex/S9_Stored_Analyses.tex`, the paragraph "Order of the Analyses" at the end of Methods 3.8, `check_numbers.py`.
 - Addendum 2026-11-24 15:23 UTC: `bridge_jan#rep2` completed (200 of 200 requests answered and parsed) and was ingested; the results, the figure manifests and the condensed files were regenerated, and the article reports both repeats (198 of 200 verdicts the same; with `full_spy#rep2`, 8 of 500 windows changed, 4 toward the rule and 4 away).
 
+### D-37 Back matter and submission choices (2026-11-25)
+
+- Date: 2026-11-25 (the corresponding author; the co-author leaves these choices to him).
+- Decision: (1) the author-contribution roles of both manuscripts are those of the JRFM article; (2) the use of an AI assistant is declared in one short sentence in the acknowledgments ("Anthropic's Claude", the tool wrote and ran the analysis code and helped to draft and check the text) and in one sentence at the end of Methods, without a list of models; (3) the companion manuscript (Paper B) is submitted to the same Special Issue as this article; (4) the cover letter states that the study received no external funding and does not mention the publication fee; (5) the funding statement of Paper B is that of this article.
+- Why: the publisher asks for the tool in the acknowledgments and for its use in Methods; the two manuscripts are companions and are best handled by the same editors.
+- Still open (not decided here): the co-author's read and approval of both submissions, the data DOI (issue #274), and the formal notices to the publishers (D-35).
+- Encoded in: the back matter of `latex/Regan_Xie_Electronics.tex` and of `docs/papers/openweights/latex/Regan_Xie_OpenWeights.tex`, the last paragraph of Methods in both, and both cover letters.
+
 ## 3. Open decisions for the authors
 
 ### Q-01 QQQ and IWM floor effect (closed)
@@ -572,3 +581,4 @@
 - 2026-11-23: the manuscript is split in two (issue #283): the Electronics article keeps the re-run (PR #302), and the open-weights models go to a companion paper in `docs/papers/openweights/` (PR #303). D-33 (Llama 3.1 8B with the reasoning field first) and D-34 (temperature 0 control) added for the companion paper; outcomes recorded 2026-11-24. The exploratory run of 2026-11-08 is now reported in the companion paper, which reverses the removal of 2026-11-09 noted under D-30.
 - 2026-11-24: D-35 added (the article as the public notice for now; the 39 earlier call-only days reproduced; abstract sentence and Section 1.1).
 - 2026-11-24: added D-36 (analyses and later-date repeats added after the runs are exploratory); addendum when the second repeat completed.
+- 2026-11-25: added D-37 (author roles, the statement on the AI assistant, Paper B to the same Special Issue, no mention of the fee).
