@@ -18,12 +18,12 @@ install into AutoGex):
 
     ~/miniconda3/envs/gamma-sieve/bin/python docs/papers/electronics/CDayfiles/build_cday_poster.py
 
-Output: docs/papers/electronics/CDayfiles/Regan_Xie_CDay_Poster.pptx.  Its PDF, Regan_Xie_CDay_Poster.pdf, is a
+Output: docs/papers/electronics/CDayfiles/Poster-1339-GRP.pptx.  Its PDF, Poster-1339-GRP.pdf, is a
 LibreOffice export (Liberation Sans for Arial, metric-compatible), made on this machine with the Docker image
 cregan1/lo-render:1:
     docker run --rm -u $(id -u):$(id -g) -e HOME=/tmp/home -v $PWD/docs/papers/electronics/CDayfiles:/work cregan1/lo-render:1 \
         bash -c "mkdir -p /tmp/home && soffice -env:UserInstallation=file:///tmp/home/lo --headless --convert-to pdf \
-        --outdir /work /work/Regan_Xie_CDay_Poster.pptx"
+        --outdir /work /work/Poster-1339-GRP.pptx"
 A PDF exported from PowerPoint (File > Export > PDF) keeps the original fonts.
 """
 from __future__ import annotations
@@ -47,7 +47,7 @@ from pptx.util import Emu, Inches, Pt
 HERE = Path(__file__).resolve().parent
 PAPER = HERE.parent
 TEMPLATE = HERE / "ThresholdGatedRL_Poster 2.pptx"
-OUTPUT = HERE / "Regan_Xie_CDay_Poster.pptx"
+OUTPUT = HERE / "Poster-1339-GRP.pptx"
 FIGURES = PAPER / "figures" / "output"
 REPO_URL = "https://github.com/iAmGiG/gex-llm-patterns"
 # the GEX database's Data Atlas (a claude.ai artifact shared with anyone who has the link), shown at C-Day as the visual

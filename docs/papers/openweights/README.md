@@ -1,6 +1,6 @@
 # Open-weights paper (Paper B): reproducing an LLM evaluation after its hosted model is retired
 
-Short paper (17 pages plus a 10-page supplement in the MDPI class, no venue page rule assumed; planned for MDPI *Electronics*, like Paper A, which is planned for the same journal) by Christopher Regan and Ying Xie. Working title:
+Short paper (17 pages plus a 10-page supplement in the MDPI class, no venue page rule assumed; planned for the same MDPI *Electronics* Special Issue as Paper A) by Christopher Regan and Ying Xie. Working title:
 *Reproducing an LLM Evaluation After Its Hosted Model Is Retired: Open-Weights Models on Stored Requests*.
 
 **Question.** Can an LLM evaluation be reproduced after its hosted model is retired: with the hosted successor alias, and with
@@ -81,7 +81,7 @@ Three local runs vary one setting each and are stored under their own labels, so
   `run_metadata.local.request_sampling` and `schema_property_order`; the earlier runs do not (limitation, Section 5.5).
 * The exploratory 40-window run of 2026-11-08 stays outside the stored arms (git-ignored folder `exploratory_llama_reorder_20261108/`).
 
-No `\pending` or `TODO(runs)` remains; `build.sh --final` fails only on the `TODO(authors)` items and the DOI marker.
+No `\pending` or `TODO(runs)` remains; `build.sh --final` fails only on the Zenodo DOI (one `TODO(authors)` line and the `\pending` marker).
 
 ## Open items for the authors
 

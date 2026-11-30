@@ -1,12 +1,13 @@
 # Cover letter (draft)
 
-TODO(authors): date, and whether this paper goes to the same Special Issue as Paper A or to the regular Electronics list (article type: research article).
+<!-- For the same Special Issue as Paper A (decision D-37, 2026-11-25); article type: research article. -->
 
-Dear Editors of *Electronics*,
+Dear Guest Editors of the *Electronics* Special Issue "Timely AI Advancements and Interdisciplinary Synergies for
+Intelligent Modeling",
 
 We submit "Reproducing an LLM Evaluation After Its Hosted Model Is Retired: Open-Weights Models on Stored Requests" by Christopher Regan
-and Ying Xie (Kennesaw State University) for consideration in *Electronics* as a research article. It is the companion of a second manuscript
-that we submit to the same journal at the same time (see below).
+and Ying Xie (Kennesaw State University) for consideration in the Special Issue as a research article. It is the companion of a second manuscript,
+the invited extension of our AIAI 2026 paper, that we submit to the same Special Issue at the same time (see below).
 
 An evaluation of a language model can be repeated only while its model can be called. We take an evaluation whose hosted model has
 been retired, a deterministic three-threshold rule on windows of obfuscated daily SPY gamma exposure that the prompt states, and ask
@@ -28,9 +29,8 @@ The earlier publications on which both build are cited in the text.
 
 All code, condensed result tables and the figure scripts are in the repository named in the Data Availability Statement; every
 request and answer of the open-weights runs is in the deposit. No part of the manuscript is under consideration elsewhere.
-As stated in the Acknowledgments, the authors used Claude Code to write and run the analysis code, to draft and revise the text and to
-check the manuscript against the stored results; they decided the design, the runs and analyses reported and the conclusions, and they
-take full responsibility for the content. TODO(authors): confirm this paragraph.
+As stated in the Acknowledgments and in Methods, the authors used Anthropic's Claude to write and run the analysis code and to draft and
+check the text, and they take full responsibility for the content.
 
 Sincerely,
 Christopher Regan and Ying Xie, Kennesaw State University
