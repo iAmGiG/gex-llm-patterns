@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Stored-data analyses of gex-llm-patterns issue #289.
+"""Stored-data analyses that the pre-submission review asked for (gex-llm-patterns issue #289).
 
 Everything here is computed from the stored tables (series, windows, detections, runs): no database, no API, no
 GPU and no new model call.  The functions are pure (DataFrames and arrays in, DataFrames and plain Python types
