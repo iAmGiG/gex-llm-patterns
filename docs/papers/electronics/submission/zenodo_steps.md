@@ -1,7 +1,7 @@
 # Zenodo deposit: steps (issue #274), draft of 2026-11-24
 
 Nothing here has been done: no record exists and Zenodo has not been contacted. The authors decide the licence and the
-basis for it (review item B094) before step 3.
+basis for it (issue #274) before step 3.
 
 1. Build and check the zip on this machine (no network):
 

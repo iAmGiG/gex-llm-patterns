@@ -1,14 +1,12 @@
 {
   "argv": [
-    "fig04_classifier_replay.py",
-    "--tables-dir",
-    "data/backups/gex_llm/tables"
+    "fig04_classifier_replay.py"
   ],
   "code": [
     {
-      "git": "clean",
+      "git": "modified",
       "path": "docs/papers/electronics/figures/scripts/fig04_classifier_replay.py",
-      "sha256": "53de988414bf04ddfd23c5108ea73ef1b5bff9fe0610480262e9321a3d6a1533"
+      "sha256": "c3b5029957de5d1bc0dda90644b5f0d7415781a4dbd77a9166efb9bb6f3316df"
     },
     {
       "git": "clean",
@@ -16,12 +14,12 @@
       "sha256": "0319cf97a75a121f9e0d2321107869b5ef9d1cbaa99e6beeb508783ab4229fbf"
     },
     {
-      "git": "modified",
+      "git": "clean",
       "path": "docs/papers/electronics/figures/scripts/theme.py",
       "sha256": "e6c7b1e5baf8c2ceddae9728d191758517ffef6cd854369ac13c055432458f00"
     },
     {
-      "git": "modified",
+      "git": "clean",
       "path": "scripts/validation/electronics/common.py",
       "sha256": "a6da849b13555d85500958e5192d2e904e6ce239c3ac7ae77257f06ac01a901f"
     }
@@ -250,10 +248,10 @@
     }
   },
   "figure": "fig04_classifier_replay",
-  "generated_utc": "2026-11-25T02:12:18+00:00",
+  "generated_utc": "2026-12-01T01:33:33+00:00",
   "git_dirty": true,
   "git_dirty_tracked": true,
-  "git_sha": "f23906cc37dd608ef783d8544b2de4267a00b7be",
+  "git_sha": "2d6c047444cbb56046ad04f979cb9366f4f638c9",
   "outputs": {
     "pdf": {
       "bytes": 14090,

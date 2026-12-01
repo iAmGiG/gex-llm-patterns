@@ -1,4 +1,4 @@
-# Git commits stamped in the tracked provenance (review item B085)
+# Git commits stamped in the tracked provenance
 
 Checked 2026-11-24 against `origin/main` at `ebdbf65` and GitHub's `refs/pull/*/head` (56 refs; the objects of all of
 them were fetched locally to test reachability). The binding record of a result is the sha256 of the stored files

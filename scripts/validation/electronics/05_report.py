@@ -110,7 +110,7 @@ below are authoritative (the figure scripts read them; the spec's wide shapes ar
                                 same-job repeat ('#rep1') beside them; drift_runs.csv lists the drift runs and how many of their
                                 answers are stored
     llm_departures.csv          direction of the model's departures from the rule per SPY arm and pooled (model yes and rule no
-                                against model no and rule yes) with an exact binomial p-value (review item E10)
+                                against model no and rule yes) with an exact binomial p-value
     stats.yaml                 overlap-aware inference: rates per label source and period, series / label / scale contrasts,
                                 period shifts, Phase 3 vs Phase 4, and headline_contrasts (the ones the text quotes)
     cost_ledger.csv/yaml        per run, arm and model, reconciled with per-request token usage; budget counts only runs for
@@ -2789,7 +2789,7 @@ def section_drift(ctx: Context) -> Dict[str, Any]:
             "file": "drift_summary.csv", "runs_file": "drift_runs.csv"}
 
 
-# --------------------------------------------------------------------------- 17. llm_departures.csv (review item E10)
+# --------------------------------------------------------------------------- 17. llm_departures.csv
 DEPARTURE_COLUMNS = ["model", "series_key", "arm", "scope", "period", "n_arms", "n_compared", "n_disagree", "n_model_yes_rule_no",
                      "n_model_no_rule_yes", "share_model_yes_pct", "p_binomial", "note"]
 DEPARTURE_INT_COLUMNS = ["n_arms", "n_compared", "n_disagree", "n_model_yes_rule_no", "n_model_no_rule_yes"]

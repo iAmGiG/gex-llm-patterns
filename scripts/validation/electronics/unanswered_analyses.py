@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""What the unanswered answers do to the results (issue #298, audit items E7, C149, B030, C031).
+"""What the unanswered answers do to the results (issue #298).
 
 Everything is computed from the stored tables (``data/backups/gex_llm/tables``); no model, database or API call.
 The functions are pure (DataFrames in, DataFrames or dicts out); ``main`` loads the tables, runs them and writes

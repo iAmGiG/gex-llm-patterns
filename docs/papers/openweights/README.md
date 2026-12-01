@@ -87,6 +87,6 @@ No `\pending` or `TODO(runs)` remains; `build.sh --final` fails only on the Zeno
 
 CRediT roles, funding, acknowledgments and AI-use statement, the Zenodo DOI (one record with Paper A), the title of the
 companion manuscript in `references.bib`, the Special Issue (if any). The default sampling values of
-the existing runs are not stored in their run metadata (review item C110): the paper states that they come from each model's
+the existing runs are not stored in their run metadata: the paper states that they come from each model's
 `generation_config.json` (visible in the vLLM logs) and lists it as a limitation. Recoverable verdicts in truncated Qwen3-8B
-answers (review item E7) are mentioned only as future work, without numbers.
+answers are mentioned only as future work, without numbers.
