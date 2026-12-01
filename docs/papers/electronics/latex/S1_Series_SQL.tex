@@ -3,7 +3,7 @@
 
 % Only the comment lines of the listings differ from the statements as run; the SQL itself is unchanged.  Numbers of sections and tables of the
 % article are typed by hand here because the supplement compiles on its own: build.sh checks them against the article's .aux file.
-The daily series of Table~1 of the article are defined by the four read-only statements of Sections~\ref{app:series:old} to~\ref{app:series:intraday}, which were run on the project database on 2026-10-28; Section~\ref{app:series:derived} defines the derived and recovered series. In the statements \texttt{:sym} is the symbol (SPY, QQQ or IWM) and \texttt{:y0}, \texttt{:y1} bound one calendar year, because the raw table is read one symbol-year per statement. Every statement stops at 2026-10-09, the last day before the vendor switch (Section~3.3 of the article). The first two statements return the 30 daily values of every window. The pipeline stores the daily rows and cuts the windows in a second step (Section~3.4 of the article); unlike that step, the first statement drops a window when one of its 30 days of the \path{gex.options_daily_summary} calendar is missing from the archive table.
+The daily series of Table~1 of the article are defined by the four read-only statements of Sections~\ref{app:series:old} to~\ref{app:series:intraday}, which were run on 2026-10-28 on the authors' PostgreSQL database; Section~\ref{app:series:derived} defines the derived and recovered series. The statements document how the series were built and are not needed to use them: the series are in the deposit, and Section~\ref{app:series:provenance} reports where the stored values come from and shows that the series recompute from an extract of the per-contract rows. In the statements \texttt{:sym} is the symbol (SPY, QQQ or IWM) and \texttt{:y0}, \texttt{:y1} bound one calendar year, because the raw table is read one symbol-year per statement. Every statement stops at 2026-10-09, the last day before the vendor switch (Section~3.3 of the article). The first two statements return the 30 daily values of every window. The pipeline stores the daily rows and cuts the windows in a second step (Section~3.4 of the article); unlike that step, the first statement drops a window when one of its 30 days of the \path{gex.options_daily_summary} calendar is missing from the archive table.
 
 \subsection{Pre-Rebuild Archive Table (\texttt{old\_bs})}
 \label{app:series:old}
@@ -61,7 +61,7 @@ SELECT trading_date,
       -sum(CASE WHEN option_type = 'put'  THEN g END)  FILTER (WHERE expiration > trading_date) AS put_gex_ex0dte,
        sum(CASE WHEN option_type = 'call' THEN g ELSE -g END) FILTER (WHERE expiration > trading_date) AS total_gex_ex0dte,
        sum(CASE WHEN option_type = 'call' THEN g ELSE -g END) FILTER (WHERE expiration = trading_date) AS total_gex_0dte,
-       sum(CASE WHEN option_type = 'call' THEN g ELSE -g END)                                          AS total_gex_all  -- ties to gex.options_daily_summary.total_gex (rel. diff. < 3e-7)
+       sum(CASE WHEN option_type = 'call' THEN g ELSE -g END)                                          AS total_gex_all  -- ties to gex.options_daily_summary.total_gex (rel. diff. < 3e-7 of |call| + |put|, see the end of this section)
 FROM (SELECT trading_date, option_type, expiration,
              gamma::float8 * open_interest::float8 * 100.0 * underlying_price::float8 * underlying_price::float8 * 0.01 AS g   -- float8: real*int would stay float4
       FROM gex.options_chains_partitioned
@@ -114,3 +114,89 @@ WHERE q.notional > 0;
 \end{lstlisting}
 
 \textbf{Recovered input series.} The series \ident{jan2026_phase4a}, \ident{p3_2024} and \ident{p4_2020} (and the dated twins of the last two) are not defined by SQL. They are the daily values parsed from the data lines of the surviving batch input files \path{phase4a_postgresql_20260104_184832.jsonl}, \path{phase3_full_2024_baseline_v2.jsonl} and \path{batch_regime_20251120_104630.jsonl} (folder \path{reports/validation/paper2_regime_windows/batch_jobs/}); overlapping windows are checked for consistent values (Section~4.1 of the article).
+
+\subsection{What the Stored Values Rest On}
+\label{app:series:provenance}
+
+% src: provenance/provenance.yaml (generated_utc 2026-11-30 for every file; description and query of each table); provenance/gamma_source.csv, oi_vintage.csv, gamma_bs_check.csv, coverage_by_year.csv, saturday_expiry.csv, intraday_oi_gamma.csv, series_vs_db.csv, series_from_extract.csv, extract_manifest.csv, extract_verification.csv
+The statements above document how the series were built. The deposit holds a \path{provenance/} folder with eleven tables and a description file, \path{provenance.yaml}, which gives the query and the columns of each table; they were written on 2026-11-30 and 2026-12-01 from the database and from an extract of its per-contract rows. This section reports what they show, for SPY, QQQ and IWM to 2026-10-09.
+
+% src: provenance/gamma_source.csv (dimension=all n_rows summed over years 2008 to 2026: SPY 27{,}368{,}719, QQQ 17{,}490{,}241, IWM 14{,}421{,}312, total 59{,}280{,}272; dimension=greeks_source value=<NULL> the same totals; dimension=data_source: alpha_vantage only to 2025, and in 2026 alpha_vantage 5{,}456{,}051, alpha_vantage_backfill 102{,}830, av_t1_from_slot 28{,}888); provenance.yaml quoted column comments of options_chains_partitioned.greeks_source (NULL = legacy vendor rows) and .data_source (no entry for alpha_vantage_backfill)
+\textbf{Where gamma comes from.} The table of per-contract rows holds 59{,}280{,}272 rows for the three symbols to 2026-10-09 (SPY 27{,}368{,}719, QQQ 17{,}490{,}241 and IWM 14{,}421{,}312). The database marks every one of them as a vendor row (a NULL \ident{greeks_source}, which its documentation reads as a legacy vendor row), so the gamma of the series is the gamma that Alpha Vantage delivered and the database stores unchanged. The source tag is \ident{alpha_vantage} on every row to 2025 and on 5{,}456{,}051 of the 5{,}587{,}769 rows of 2026; the other rows of 2026 are tagged \ident{alpha_vantage_backfill} (102{,}830) and \ident{av_t1_from_slot} (28{,}888, the recovery of 2026-05-06 described in Section~3.3 of the article). The column comment of the database does not describe the tag \ident{alpha_vantage_backfill}. The vendor does not document the model behind its gamma, the interest rate, the treatment of dividends or the convention for implied volatility, so we cannot say what its gamma is a function of.
+
+% src: provenance/gamma_bs_check.csv level=all (n_contracts 177{,}606; n_gamma_zero 6{,}206; median_r0 0.9996, p05_r0 0.868, p95_r0 1.101; median_r5 1.0001, p05_r5 0.781, p95_r5 1.103); provenance.yaml gamma_bs_check.csv description (7 to 120 days to expiry, within 8 percent of the money, ACT/365, no dividend yield, sample days of oi_vintage.csv)
+\textbf{An indicative comparison.} For SPY contracts with 7 to 120 days to expiry, within 8\% of the money and with an implied volatility, on the 150 days of the open-interest test below, we divided the stored gamma by the Black--Scholes gamma that follows from the stored implied volatility and spot, with time in days over 365, no dividend yield and a flat rate. Over 177{,}606 contracts the median ratio is 0.9996 at a rate of 0 and 1.0001 at a rate of 5\%, and the 5th and 95th percentiles are 0.868 and 1.101 at a rate of 0 and 0.781 and 1.103 at a rate of 5\%; 6{,}206 of the contracts have a stored gamma of exactly zero, which counts as a ratio of 0. This is an indicative comparison and not a validation of the vendor's gamma: the rate, the dividend treatment and the volatility convention of the vendor are not known, so a ratio away from 1 does not by itself show that the stored gamma is wrong.
+
+% src: provenance/gamma_source.csv (dimension=all, n_gamma_zero over n_rows summed over the years of each period: 2008-2009 655{,}777 of 1{,}632{,}834; 2010-2019 2{,}136{,}662 of 20{,}492{,}619; 2020-2025 2{,}572{,}966 of 31{,}567{,}050; 2026 462{,}614 of 5{,}587{,}769)
+\textbf{Rows with zero gamma.} A stored gamma of exactly zero adds nothing to GEX. Such rows are 40.2\% of the rows of 2008 and 2009 (655{,}777 of 1{,}632{,}834), 10.4\% of those of 2010 to 2019, 8.2\% of those of 2020 to 2025 and 8.3\% of those of 2026 to 2026-10-09. No row has a missing gamma.
+
+% src: provenance/oi_vintage.csv (75 SPY day pairs, March, June, September and December of 2008 to 2026, 2026 without December; vol_pos_n 188{,}099, vol_pos_changed 164{,}408; vol_zero_n 244{,}574, vol_zero_changed 4{,}586; zero_then_traded_n 38{,}581, zero_then_traded_changed 1{,}046; pair 2018-12-11/12: vol_zero_n 3{,}203, vol_zero_changed 2{,}075; largest share of the other 74 pairs 2021-09-13/14: 414 of 5{,}488, 7.5 percent); provenance.yaml quoted doc:oi_vintage (019_EXPIRY_PIN_RISK.md, 021_RESEARCH_DATA_MAP.md)
+\textbf{Open-interest vintage.} Open interest is published once a day after clearing, so a chain dated $t$ should carry the open interest of the close of $t-1$. The database documentation states this and confirms it on one day of 2026. We tested it on SPY with 75 pairs of consecutive trading days $(t-1,t)$, the first trading day after the 10th of March, June, September and December of each year from 2008 to 2026 and the next day (2026 without December). If the open interest were that of the same day, contracts that did not trade on $t-1$ would still change after trading on $t$; if it is that of the previous close, a contract that did not trade on $t-1$ should not change on $t$. Among the contracts that traded on $t-1$ the open interest changed on $t$ for 164{,}408 of 188{,}099 (87.4\%). Among those with zero volume on $t-1$ it changed for 4{,}586 of 244{,}574 (1.9\%), and among those with zero volume on $t-1$ that then traded on $t$ for 1{,}046 of 38{,}581 (2.7\%). One pair deviates, 2018-12-11 and 2018-12-12, where 2{,}075 of 3{,}203 contracts with zero volume changed; we do not know the cause. No other pair exceeds 7.5\% for the contracts with zero volume.
+
+\textbf{Coverage by year.} The table lists the NYSE trading days of each year inside the range of each symbol, the days present in the daily table and the median per day of the rows that enter GEX (a defined gamma and positive open interest). The days that stay missing are those of Section~3.3 of the article (2018-11-06, 2019-09-03 and 2020-06-23 for the three symbols, 2024-09-30 for QQQ); QQQ also has no rows for the 55 trading days from 2011-01-03 to 2011-03-22, although its range starts on 2011-01-01. Every day of the daily table has a chain and no day of it lies outside the NYSE calendar.
+
+% src: provenance/coverage_by_year.csv (nyse_days, days_in_summary, contracts_median rounded half up; the rows below are regenerated by check_numbers.py)
+\begin{table}[H]
+\centering
+\footnotesize
+\textbf{Daily rows and contracts per day by symbol and year}\\[3pt]
+\begin{tabular}{@{}lrrrrrrr@{}}
+\toprule
+ & NYSE & \multicolumn{3}{c}{Days present} & \multicolumn{3}{c}{Median rows entering GEX per day} \\
+\cmidrule(lr){3-5}\cmidrule(l){6-8}
+Year & days & SPY & QQQ & IWM & SPY & QQQ & IWM \\
+\midrule
+2008 & 253 & 253 & -- & 253 & 1{,}637 & -- & 754 \\
+2009 & 252 & 252 & -- & 252 & 1{,}786 & -- & 904 \\
+2010 & 252 & 252 & -- & 252 & 1{,}619 & -- & 787 \\
+2011 & 252 & 252 & 197 & 252 & 1{,}766 & 751 & 1{,}075 \\
+2012 & 250 & 250 & 250 & 250 & 2{,}082 & 880 & 1{,}155 \\
+2013 & 252 & 252 & 252 & 252 & 2{,}265 & 1{,}045 & 1{,}406 \\
+2014 & 252 & 252 & 252 & 252 & 2{,}643 & 1{,}499 & 1{,}609 \\
+2015 & 252 & 252 & 252 & 252 & 2{,}820 & 1{,}555 & 1{,}760 \\
+2016 & 252 & 252 & 252 & 252 & 3{,}344 & 1{,}492 & 2{,}282 \\
+2017 & 251 & 251 & 251 & 251 & 3{,}805 & 1{,}900 & 2{,}423 \\
+2018 & 251 & 250 & 250 & 250 & 4{,}697 & 2{,}524 & 2{,}162 \\
+2019 & 252 & 251 & 251 & 251 & 5{,}200 & 2{,}453 & 1{,}972 \\
+2020 & 253 & 252 & 252 & 252 & 7{,}474 & 4{,}636 & 3{,}059 \\
+2021 & 252 & 252 & 252 & 252 & 7{,}970 & 5{,}678 & 3{,}604 \\
+2022 & 251 & 251 & 251 & 251 & 7{,}104 & 5{,}497 & 3{,}755 \\
+2023 & 250 & 250 & 250 & 250 & 5{,}817 & 5{,}088 & 3{,}224 \\
+2024 & 252 & 252 & 251 & 252 & 7{,}171 & 5{,}786 & 3{,}547 \\
+2025 & 250 & 250 & 250 & 250 & 7{,}631 & 6{,}597 & 3{,}410 \\
+2026 (to 10-09) & 194 & 194 & 194 & 194 & 9{,}650 & 8{,}340 & 3{,}598 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% src: provenance/saturday_expiry.csv (fridays_with_saturday_expiry, saturday_contracts_entering_gex by symbol and year 2008 to 2018; first_year_without_saturday_expiry 2016 on every row; median_share_gross_gex between 0.3126 and 0.6541 over the years with such Fridays); results/detection_by_year.csv label_source=classifier series_key=new_ex0dte symbol=SPY (n summed over 2008 to 2015: 1{,}986; n_detect 0 to 2013, 21 in 2014, 4 in 2015); scripts/validation/electronics/common.py ARMS (ex0dte_spy SPY from 2008; ex0dte_qqq and ex0dte_iwm start 2020-01-01)
+\textbf{Saturday expiries.} Until 2015 the monthly expiries are stored with the Saturday after the Friday as expiration date, which was the legal expiration date of those contracts. The series \ident{new_ex0dte} drops the contracts whose expiration date equals the trading date, so on such a Friday it keeps the contracts that stopped trading that day. The table counts these Fridays, and the contracts that enter GEX on them, by year. On these Fridays the contracts carry between 31\% and 65\% of the day's gross exposure in the median over the Fridays of a symbol and year. The first year without such a Friday is 2016 for all three symbols, and the rows of 2016 to 2018 hold none; for SPY the two Fridays of 2015 are 2015-01-16 and 2015-12-18.
+
+\begin{table}[H]
+\centering
+\footnotesize
+\textbf{Fridays with a Saturday expiry and contracts entering GEX on them}\\[3pt]
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+ & \multicolumn{2}{c}{SPY} & \multicolumn{2}{c}{QQQ} & \multicolumn{2}{c}{IWM} \\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(l){6-7}
+Year & Fridays & Contracts & Fridays & Contracts & Fridays & Contracts \\
+\midrule
+2008 & 11 & 2{,}149 & -- & -- & 11 & 877 \\
+2009 & 12 & 2{,}195 & -- & -- & 12 & 1{,}024 \\
+2010 & 12 & 1{,}884 & -- & -- & 12 & 990 \\
+2011 & 12 & 2{,}157 & 9 & 683 & 12 & 1{,}315 \\
+2012 & 12 & 2{,}360 & 12 & 1{,}032 & 12 & 1{,}286 \\
+2013 & 12 & 2{,}382 & 12 & 1{,}175 & 12 & 1{,}619 \\
+2014 & 11 & 2{,}515 & 11 & 1{,}512 & 11 & 1{,}717 \\
+2015 & 2 & 582 & 1 & 180 & 1 & 238 \\
+2016--2018 & 0 & 0 & 0 & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% src: provenance/saturday_expiry_windows.csv (series new_ex0dte, SPY, years 2008 to 2018: n_windows 2{,}739, of them 1{,}986 ending 2008 to 2015; n_windows_with_friday 1{,}761 for 2008 to 2015 and 21 for 2016; n_detect_with_friday 21, all in 2014; n_detect 4 and n_detect_with_friday 0 in 2015; n_verdict_changed 0 in every year; first_friday and last_friday of 2015)
+The ablation arm \ident{ex0dte_spy} covers SPY from 2008 to 2026, so these Fridays lie inside it. Of the SPY windows of \ident{new_ex0dte}, 1{,}782 hold at least one such Friday: 1{,}761 of the 1{,}986 that end between 2008 and 2015 and 21 that end in 2016. The rule detects 21 of them, all ending in 2014; it detects no window that ends before 2014, and the 4 detected windows that end in 2015 hold no such Friday. We ran the rule again on every window that ends between 2008 and 2018 with the Saturday-dated contracts removed from the value of their Friday: the verdict is the same on all 2{,}739 windows (\path{saturday_expiry_windows.csv}). The arms \ident{ex0dte_qqq} and \ident{ex0dte_iwm} start in 2020 and contain none. The answers of the model on \ident{ex0dte_spy} were given on the stored values and were not requested again. The disclosure is that the ablation does not remove the contracts of these Fridays, and that removing them changes no verdict of the rule.
+
+% src: provenance/series_from_extract.csv (series_key new_full: basis relative to the day's gross exposure |call| + |put|, days_beyond_tolerance 0, max_rel_diff 1.17e-07 over net_gex, call_gex and put_gex of the three symbols; max_rel_diff_to_own_value 1.6e-05 SPY, 3.6e-05 QQQ and 5.4e-05 IWM and days_beyond_tolerance_to_own_value 85, 91 and 79 for net_gex; new_ex0dte and call_only basis relative to |stored value|, max_rel_diff 1.43e-12); provenance/extract_verification.csv (60 files, all equal; the 54 chain files hold 59{,}280{,}272 rows); series_vs_db.csv (27 rows, days_differ_any 0); extract_manifest.csv
+\textbf{Recomputation from the extract.} The statements above read the per-contract rows, which are vendor data. The authors keep them as a read-only extract of 54 files (one per symbol and year, 59{,}280{,}272 rows, the same count as in the database), together with the table of spot prices that fill the days without one; the extract is not public and not part of the deposit, and \path{extract_manifest.csv} gives the size and the sha256 of each file. From the extract alone we recomputed \ident{new_full}, \ident{new_ex0dte} and \ident{call_only} with the formula of Equation~(1) of the article and compared them with the stored series. The stored \ident{new_full} comes from a table that keeps single-precision values, so it cannot match to the last digit. We state the tolerance of 3e-7 relative to the gross exposure of the day, $|\mathrm{call}|+|\mathrm{put}|$: on that basis no day of any of the three symbols exceeds it and the largest relative difference is 1.2e-7. Relative to the net value itself, some days with a net value near zero exceed 3e-7 (85 days of SPY, 91 of QQQ and 79 of IWM) and the largest relative difference is 5.4e-5. The series \ident{new_ex0dte} and \ident{call_only}, which are sums of the same rows in double precision, agree with the stored values to within 1.5e-12 of the stored value. On 2026-11-30 the stored series also equalled their database sources by value on every day compared (\path{series_vs_db.csv}); for \ident{new_full} these are 4{,}720 days of SPY, 3{,}907 of QQQ and 4{,}720 of IWM.

@@ -14,6 +14,10 @@ raw text, and `runs` holds the sha256 of every file), with one exception: the in
 backfilled o4-mini runs (r1_o4mini, r1_p3_o4mini, r1_p4_o4mini), which exist in one copy only and which the published
 lineage rests on, are copied byte for byte into `raw_backfill/` with a hashed `MANIFEST.csv` (about 16 MB, prompts that
 hold daily aggregates only). Each file is checked against its manifest.json and the runs table before it is packaged.
+The tracked folder docs/papers/electronics/provenance/ (written by 09_db_provenance.py: gamma source and coverage by year,
+the open-interest vintage test, the stored-series-versus-database comparison, provenance.yaml with the SQL of every file)
+goes into the zip under `provenance/`, with its files listed in the README and in SHA256SUMS. The per-contract extract of the
+database (data/backups/gex_llm/db_extract_<date>/) is vendor data: it is not in the zip and not in git.
 The zip stays out of git (nothing raw goes to the GitHub remote); an author publishes it on Zenodo.
 
 Local paths are made relative to the repository. The package is refused if any text cell still holds an absolute
@@ -67,6 +71,9 @@ SECRET = re.compile(
     r"|[\"']?\b[\w-]*(?:api[_-]?key|[_-]key|secret|token|password|passwd)[\"']?\s*[:=]\s*[\"']?[^\s\"',}]{8,}",
     re.IGNORECASE,
 )
+# the provenance files are YAML and CSV with column names such as series_key, so the generic "key: value" alternative above would
+# flag "series_key: new_full"; they are checked for OpenAI keys and bearer tokens only (plus local paths and config secrets)
+SECRET_TOKEN = re.compile(r"(?<![A-Za-z0-9])sk-(?:proj-)?(?=[A-Za-z0-9_-]*\d)[A-Za-z0-9_-]{20,}|Bearer\s+[A-Za-z0-9._-]{20,}", re.IGNORECASE)
 LOCAL_PATH = re.compile(r"/(?:mnt|home|tmp|Users)/[^\s\"',]+")
 # the repository under any mount it has had (the backfills of 2025 recorded /mnt/bst/yxie2/..., today /mnt/bst/a100/...)
 REPO_PREFIX = re.compile(r"/(?:mnt|home|Users)/[^\s\"',]*?/gex-llm-patterns(?=/|\b)/?")
@@ -95,6 +102,13 @@ The four tables sit in the folder layout that the repository's `05_report.py` re
 can be regenerated from this deposit alone (see "Regenerate the results" below).
 
 `SHA256SUMS` holds the checksum of every file.
+
+`provenance/` holds what the database knew and the parquet tables do not: `provenance.yaml` (the date and server version of the
+extraction, the SQL behind every file, a description of every file and column, and the database's own comments on the columns it
+quotes), and the CSV files `gamma_source.csv` (where the stored per-contract gamma comes from, by year), `coverage_by_year.csv`,
+`oi_vintage.csv` (which open-interest value a day's chain carries), `gamma_bs_check.csv` (indicative only), `intraday_oi_gamma.csv`,
+`saturday_expiry.csv`, `saturday_expiry_windows.csv` (the windows that hold a Saturday-expiry Friday and the verdict of the rule without those contracts), `series_vs_db.csv` (each stored series compared by value with the database on 2026-11-30) and
+`series_from_extract.csv` (the daily series recomputed from the per-contract rows), `extract_manifest.csv` (file, rows, bytes, sha256 and date range of each file of the extract) and `extract_verification.csv` (its row counts against the database).
 
 - `series/series.parquet`: one row per series, symbol and trading day: the daily GEX number shown to the model.
 - `windows/windows.parquet`: one row per series, symbol and window end: the 30 values as shown to the model, their sha256
@@ -133,8 +147,9 @@ tables were read from). `detections_replaced.parquet` stays outside the four fol
 
 ## What is not here
 
-The raw option chains are not included because of their size; the series keep the daily aggregates that every label
-and answer depends on. The verbatim Batch and local input and output files of the gpt-6-luna and open-weights runs are
+The raw option chains are not included: they are vendor data, so the authors keep a read-only extract of the per-contract rows
+behind the series on the storage of the project (not in git, not in this deposit), and `provenance/series_from_extract.csv`
+shows that the series can be recomputed from it. The series keep the daily aggregates that every label and answer depends on. The verbatim Batch and local input and output files of the gpt-6-luna and open-weights runs are
 not included either (they total several hundred megabytes); `runs` gives the sha256 and size of each, and the
 detections hold every parsed answer with its raw text.
 
@@ -165,6 +180,8 @@ BACKFILL_RUNS = {
     "r1_p4_o4mini_20251120": "r1_p4_o4mini",
 }
 TABLES_ROOT = common.PARQUET_ROOT
+PROVENANCE_DIR = common.PAPER_DIR / "provenance"
+PROVENANCE_SUFFIXES = (".csv", ".yaml")
 
 
 def load(kind: str) -> pd.DataFrame:
@@ -239,6 +256,27 @@ def backfill_files(raw_root: Path, runs: pd.DataFrame, secrets: List[str]) -> Li
             members.append((f"raw_backfill/{run_id}/{name}", data))
             rows.append(f"{run_id},{arm},raw_backfill/{run_id}/{name},{len(data)},{text.count(chr(10))},{digest},{what}")
     members.append(("raw_backfill/MANIFEST.csv", ("\n".join(rows) + "\n").encode()))
+    return members
+
+
+def provenance_files(folder: Path, secrets: List[str]) -> List[Tuple[str, bytes]]:
+    """The tracked provenance folder (written by 09_db_provenance.py) as zip members `provenance/<name>`, byte for byte.
+
+    Text is scanned for absolute local paths and credentials like every table cell; a hit refuses the package. An absent or
+    empty folder is reported and packaged as nothing (the deposit then has no provenance/)."""
+    found = sorted(p for p in folder.glob("*") if p.is_file() and p.suffix in PROVENANCE_SUFFIXES) if folder.is_dir() else []
+    if not found:
+        print(f"WARNING: no provenance files in {folder}; the deposit has no provenance/ folder")
+        return []
+    known = re.compile("|".join(re.escape(s) for s in secrets)) if secrets else None
+    members: List[Tuple[str, bytes]] = []
+    for path in found:
+        data = path.read_bytes()
+        text = data.decode("utf-8")
+        for label, pattern in (("an absolute local path", LOCAL_PATH), ("a credential", SECRET_TOKEN), ("a config secret", known)):
+            if pattern is not None and pattern.search(text):
+                raise SystemExit(f"{path} holds {label}; not packaged")
+        members.append((f"provenance/{path.name}", data))
     return members
 
 
@@ -378,6 +416,9 @@ def main(argv=None) -> int:
                         help="folder with series/ windows/ runs/ detections/ (default: data/backups/gex_llm/tables)")
     parser.add_argument("--raw-root", type=Path, default=common.BACKUP_ROOT,
                         help="folder with the r1_* run folders (default: data/backups/gex_llm)")
+    parser.add_argument("--provenance", type=Path, default=PROVENANCE_DIR,
+                        help="tracked folder written by 09_db_provenance.py, packaged under provenance/ "
+                             "(default docs/papers/electronics/provenance)")
     parser.add_argument("--check", type=Path, metavar="ZIP", help="only check that ZIP regenerates results/")
     args = parser.parse_args(argv)
     if args.check:
@@ -407,6 +448,11 @@ def main(argv=None) -> int:
     files.extend(raw)
     for name, data in raw:
         listing.append(f"| `{name}` | | {len(data) / 1e6:.1f} MB |")
+    prov = provenance_files(args.provenance, secrets)
+    files.extend(prov)
+    for name, data in prov:
+        rows = max(data.count(b"\n") - 1, 0) if name.endswith(".csv") else None
+        listing.append(f"| `{name}` | {'' if rows is None else f'{rows:,}'} | {len(data) / 1e6:.2f} MB |")
     table = "| File | Rows | Size |\n|---|---|---|\n" + "\n".join(listing)
     replaced = tables["detections_replaced"]
     n_retry = int(replaced["replaced_by_run_id"].isin(retry_runs(tables["runs"])).sum())

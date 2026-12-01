@@ -1,14 +1,12 @@
 {
   "argv": [
-    "bf01_reproduction_ladder.py",
-    "--tables-dir",
-    "data/backups/gex_llm/tables"
+    "bf01_reproduction_ladder.py"
   ],
   "code": [
     {
-      "git": "clean",
+      "git": "modified",
       "path": "docs/papers/electronics/figures/scripts/fig01_study_design.py",
-      "sha256": "e783bce2935a8b347b88af60c481dc481587532db26f8e9bb9911f9a967ee24f"
+      "sha256": "143202f365c03aa4c7cd0b2f4e69cb05a2ad83067558e12474ea0b6731486acb"
     },
     {
       "git": "clean",
@@ -21,12 +19,12 @@
       "sha256": "3825ef3f7414230b9dc15057a9df9e2a293053b7d5766c4c72d2a60c4fe60888"
     },
     {
-      "git": "modified",
+      "git": "clean",
       "path": "docs/papers/electronics/figures/scripts/theme.py",
       "sha256": "e6c7b1e5baf8c2ceddae9728d191758517ffef6cd854369ac13c055432458f00"
     },
     {
-      "git": "modified",
+      "git": "clean",
       "path": "scripts/validation/electronics/common.py",
       "sha256": "a6da849b13555d85500958e5192d2e904e6ce239c3ac7ae77257f06ac01a901f"
     }
@@ -75,10 +73,10 @@
     }
   },
   "figure": "bf01_reproduction_ladder",
-  "generated_utc": "2026-11-25T02:16:32+00:00",
+  "generated_utc": "2026-12-01T00:13:12+00:00",
   "git_dirty": true,
   "git_dirty_tracked": true,
-  "git_sha": "f23906cc37dd608ef783d8544b2de4267a00b7be",
+  "git_sha": "574258dee85ad724ddd83aec6b969aab7c8f7ca1",
   "outputs": {
     "pdf": {
       "bytes": 17582,

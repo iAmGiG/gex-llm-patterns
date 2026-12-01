@@ -56,6 +56,7 @@ between the scripts: every table, DataFrame and parquet file uses the column nam
 | 6 | `06_condense.py` | free | the parquet tables, the per-run manifests and batch records | `data/backups/gex_llm/condensed/{detections.csv.gz,windows.csv.gz,series_index.csv,runs.csv.gz,run_records.jsonl.gz}` (the copies git tracks; run it after every ingest) |
 | 7 | `07_load_tables.py` | free | the parquet tables | `backups.gex_llm_regime_{series,windows,runs,detections}` (upsert, ANALYZE; tables created 2026-10-30, PR #165) |
 | 8 | `08_package_release.py` | free | the parquet tables | `data/backups/gex_llm/release/*.zip` (the Zenodo deposit: one parquet per table with the current answer per key, `detections_replaced.parquet` with the answers that a later answer replaced (11,085 on 2026-11-10: 1,049 by the 2026-11-03 re-run, 14 gpt-oss-20b and 10,022 Qwen3-8B answers by the retry at 8,000 tokens), README, checksums; the four tables in the `series/ windows/ runs/ detections/` layout that `05_report.py` reads, booleans and dates kept typed; repository-relative paths; refused on any local path or credential; not tracked by git. `--check <zip>` unzips it, runs `05_report.py --source parquet` on it and compares every file with `results/`; since 2026-11-24 the zip also carries `raw_backfill/`: the verbatim input and output JSONL of the three backfilled o4-mini runs, each file checked against its `manifest.json` and the runs table and listed with bytes, lines and sha256 in `raw_backfill/MANIFEST.csv`; its README names both papers and says which arms belong to which; `--tables <dir>` and `--raw-root <dir>` read the tables and the `r1_*` folders from another root, `--out <dir>` writes elsewhere) |
+| 9 | `09_db_provenance.py` | free (read-only database) | the database `gex_options` (SELECT only, read-only sessions) | `docs/papers/electronics/provenance/` (tracked: `gamma_source.csv`, `coverage_by_year.csv`, `oi_vintage.csv`, `gamma_bs_check.csv`, `intraday_oi_gamma.csv`, `saturday_expiry.csv`, `saturday_expiry_windows.csv`, `series_vs_db.csv`, `series_from_extract.csv`, `extract_manifest.csv`, `extract_verification.csv`, `provenance.yaml` with the SQL of every file) and the git-ignored extract `data/backups/gex_llm/db_extract_<UTC date>/` (section 5.6); `--only` selects sub-steps; `08_package_release.py` packages the tracked folder under `provenance/` |
 
 **Which copy a command reads.** Steps 1 to 3 write parquet by default. Steps 4 and 5 default to `auto`: `04_llm_runner.py`
 commits to Postgres when `backups.gex_llm_regime_runs` and `_detections` exist and otherwise writes parquet only, and
@@ -106,8 +107,7 @@ export E=scripts/validation/electronics        # shorthand used in the examples 
   uninstalled here.
 * **Never install or upgrade packages.** The AutoGex env is shared with the production monitors. `json_repair` is
   deliberately absent (section 8).
-* Database: PostgreSQL 18.1, database `gex_options` on `127.0.0.1`, user `cregan1` (trust authentication,
-  `common.DB_PARAMS`). `psql` and `gh` exist only inside the AutoGex env.
+* Database: PostgreSQL 18.6 (version string of 2026-11-30), database `gex_options` on `127.0.0.1`, user `cregan1` (`common.DB_PARAMS`; scram-sha-256 on TCP with the password read from `~/.pgpass` by libpq, `peer` on the socket `/tmp`; the `trust` setting of the first notes ended 2026-10-31, section 5.6). `psql` and `gh` exist only inside the AutoGex env.
 * OpenAI key: `OPEN_AI_KEY` in `config/config.json`, else the environment variable `OPEN_AI_KEY` or `OPENAI_API_KEY`
   (`common.load_openai_key()`). `config/` is git-ignored. The key is never printed or logged; keep it out of shell
   history, command lines and pasted output.
@@ -926,8 +926,8 @@ written by `06_condense.py`, so a run adds no files to git).
 
 | Copy | Location | In git |
 |------|----------|--------|
-| 1. Postgres | `backups.gex_llm_regime_*` after approval (the database repository dumps the whole database weekly) | n/a |
-| 2. Parquet (full tables) | `data/backups/gex_llm/tables/{series,windows,detections}/` | ignored: loaded into Postgres, rebuilt by 01-04 |
+| 1. Postgres | `backups.gex_llm_regime_*`: a loaded copy of the parquet tables, not the record (the database repository dumps the whole database weekly) | n/a |
+| 2. Parquet (full tables) | `data/backups/gex_llm/tables/{series,windows,detections}/` | ignored: **the system of record**; loaded into Postgres, rebuilt by 01-04 |
 | | `data/backups/gex_llm/tables/runs/` (run provenance: batch ids, file ids, sha256, tokens, cost) | ignored since 2026-11-09: in git as `condensed/runs.csv.gz` |
 | 3. Raw files | `data/backups/gex_llm/<run_id>/input*.jsonl`, `output*.jsonl`, `errors*.jsonl` | ignored: never on the remote |
 | | `data/backups/gex_llm/<run_id>/manifest.json`, `batch_<k>.json` | ignored since 2026-11-09: in git as `condensed/run_records.jsonl.gz` |
@@ -965,6 +965,43 @@ The patterns are in the block "Electronics extension (issue #261)" of the reposi
 and the ResearchCache exist in one place on this filesystem (plus the copies that `03_backfill_round1.py` makes under
 `r1_*/`, which are ignored too), and the weekly database dump does not cover files. Whether to add git-LFS for the large
 files is an open decision (Q-09).
+
+### 5.6 What exists only in the database, and the extract of 2026-11-30 (`09_db_provenance.py`)
+
+**The parquet tables are the system of record** of the papers: every number of the manuscripts is in them, and the Postgres tables
+`backups.gex_llm_regime_*` are a loaded copy (the stored series were compared with the database by value on 2026-11-30:
+`provenance/series_vs_db.csv`; the check of 2026-11-04 was a calendar check, not a value check). Collection into the database
+ended on 2026-11-19 and the server may not stay reachable. Three things exist only in the database, and `09_db_provenance.py`
+reads them (SELECT only, read-only sessions, one symbol-year per statement, never inside 21:50 to 22:57 UTC):
+
+1. the per-contract option rows (`gex.options_chains_partitioned`, every column) of SPY, QQQ and IWM to 2026-10-09, with
+   `gex.spot_fill_log`, `gex.options_daily_summary` (all columns, all dates) and the era and open-interest-vintage flags of the view
+   `gex.v_options_daily_summary`;
+2. the two archive tables `backups.options_daily_summary_pre_rebuild_20261004` and `backups.intraday_gex_summary_pre_rebuild_20261004` in full;
+3. the facts the Methods state: where the per-contract gamma comes from (`gamma_source.csv`: `data_source` and `greeks_source`, NULL
+   meaning a legacy vendor row, by year), which open-interest value a chain dated T carries (`oi_vintage.csv`), and coverage by
+   year (`coverage_by_year.csv`), plus `gamma_bs_check.csv` (indicative only), `intraday_oi_gamma.csv`, `saturday_expiry.csv` and
+   `series_from_extract.csv` (the proof that the extract is enough to rebuild the series).
+
+Where things are. The small files are tracked in `docs/papers/electronics/provenance/` (and packaged by `08_package_release.py`
+under `provenance/`); `provenance.yaml` there holds the SQL, the run date, the server version and a description of every file and
+column. The large extract is in `data/backups/gex_llm/db_extract_<UTC date>/` (`daily_summary/`, `archive/`,
+`chains/<SYMBOL>/<year>.parquet`, `spot_fill_log.parquet`, `intraday/`, `MANIFEST.csv` with file, query, rows, bytes, sha256 and
+date range): git-ignored, and not in the Zenodo deposit, because it is vendor data. It is on the **same storage pool as the
+database**, so it protects against the database going away but not against the loss of that pool; it may not be copied off the
+pool without the owner's decision. Extract of 2026-11-30: `data/backups/gex_llm/db_extract_20261130/`.
+
+```bash
+PYTHONNOUSERSITE=1 PYTHONPATH=$(pwd) ~/miniconda3/envs/AutoGex/bin/python scripts/validation/electronics/09_db_provenance.py \
+    --only all --extract-dir data/backups/gex_llm/db_extract_$(date -u +%Y%m%d)       # about 25 minutes (the chains, 59 million rows, take 15); sub-steps with --only gamma_source,...
+PYTHONNOUSERSITE=1 PYTHONPATH=$(pwd) ~/miniconda3/envs/AutoGex/bin/python scripts/validation/electronics/db_provenance_check.py   # no database needed
+```
+
+Connecting. The script uses `common.connect` (TCP 127.0.0.1, role `cregan1`, the password from `~/.pgpass` through libpq); on
+`fe_sendauth: no password supplied` it falls back to the socket (`host=/tmp`, `peer`). `psql` is
+`~/miniconda3/envs/AutoGex/bin/psql` (not on the default PATH): `psql -d gex_options` over the socket. The server is
+**PostgreSQL 18.6** (version string of 2026-11-30; older notes say 18.1). No password is put in code, config or a prompt; never restore
+the `trust` `pg_hba.conf` for convenience (database repository `docs/004_TROUBLESHOOTING.md`, "Database Connectivity").
 
 ---
 
@@ -1149,7 +1186,8 @@ one January answer the shared parser rejected (fenced with a raw control charact
 | `unanswered_analyses.py`, `unanswered_analyses_check.py` | unanswered windows of the local models (issue #298) and its checks |
 | `06_condense.py` | the condensed copies and the run provenance that git tracks |
 | `07_load_tables.py` | upserts the parquet tables into `backups.gex_llm_regime_*` |
-| `08_package_release.py` | the Zenodo zip (git-ignored); `--check <zip>` regenerates `results/` from it |
+| `08_package_release.py` | the Zenodo zip (git-ignored); `--check <zip>` regenerates `results/` from it; packages `provenance/` |
+| `09_db_provenance.py`, `db_provenance_check.py` | read-only extraction of what exists only in the database (section 5.6) and the known-answer checks of its pure functions |
 | `environment/` | `autogex.conda.txt` and `openweights.lock.txt`: records of the two environments as run (section 2) |
 | `README.md` | this file |
 

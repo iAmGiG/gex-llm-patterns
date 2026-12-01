@@ -1,0 +1,40 @@
+series_key,symbol,column,days_stored,days_recomputed,days_compared,days_stored_not_in_extract,days_extract_not_in_stored,tolerance,basis,days_beyond_tolerance,max_rel_diff,days_not_bit_equal,max_abs_diff,max_rel_diff_to_own_value,days_beyond_tolerance_to_own_value
+new_full,SPY,net_gex,4720,4720,4720,0,0,3e-07,relative to the day's gross exposure |call| + |put| of the stored series,0,9.536873591457454e-08,4720,2973.526782989502,1.6280922614432786e-05,85.0
+new_full,SPY,call_gex,4720,4720,4720,0,0,3e-07,relative to the day's gross exposure |call| + |put| of the stored series,0,9.887862003056437e-08,4720,4767.849273681641,1.5654656070136885e-07,0.0
+new_full,SPY,put_gex,4720,4720,4720,0,0,3e-07,relative to the day's gross exposure |call| + |put| of the stored series,0,1.0812615884945038e-07,4720,4930.356491088867,1.6448420925641122e-07,0.0
+new_full,SPY,spot,4720,4720,4720,0,0,3e-07,relative to |spot|,0,0.0,0,0.0,,
+new_ex0dte,SPY,net_gex,4720,4720,4720,0,0,3e-07,relative to |stored value|,0,2.4294153787742574e-13,4589,0.0001678466796875,,
+new_ex0dte,SPY,call_gex,4720,4720,4720,0,0,3e-07,relative to |stored value|,0,8.233063111449695e-15,4498,0.000171661376953125,,
+new_ex0dte,SPY,put_gex,4720,4720,4720,0,0,3e-07,relative to |stored value|,0,8.908583125854895e-15,4498,0.00020599365234375,,
+new_ex0dte,SPY,gex_0dte,4720,4720,4720,0,0,3e-07,relative to |stored value|,0,2.310054949452916e-14,1721,1.1444091796875e-05,,
+new_ex0dte,SPY,n_contracts,4720,4720,4720,0,0,3e-07,relative to |stored value|,0,0.0,0,0.0,,
+new_ex0dte,SPY,n_0dte,4720,4720,4720,0,0,3e-07,relative to |stored value|,0,0.0,0,0.0,,
+new_ex0dte,SPY,spot,4720,4720,4720,0,0,3e-07,relative to |spot|,0,0.0,0,0.0,,
+call_only,SPY,net_gex,1701,4720,1701,0,3019,3e-07,relative to |stored value|,0,8.233063111449695e-15,1654,0.000164031982421875,,
+call_only,SPY,call_gex,1701,4720,1701,0,3019,3e-07,relative to |stored value|,0,8.233063111449695e-15,1654,0.000164031982421875,,
+call_only,SPY,gex_0dte,1701,4720,1701,0,3019,3e-07,relative to |stored value|,0,1.4115124790713994e-15,1082,1.1444091796875e-05,,
+call_only,SPY,n_contracts,1701,4720,1701,0,3019,3e-07,relative to |stored value|,0,0.0,0,0.0,,
+call_only,SPY,n_0dte,1701,4720,1701,0,3019,3e-07,relative to |stored value|,0,0.0,0,0.0,,
+call_only,SPY,spot,1701,4720,1701,0,3019,3e-07,relative to |spot|,0,0.0,0,0.0,,
+new_full,QQQ,net_gex,3907,3907,3907,0,0,3e-07,relative to the day's gross exposure |call| + |put| of the stored series,0,7.081083311014875e-08,3907,987.944263458252,3.6336801955639705e-05,91.0
+new_full,QQQ,call_gex,3907,3907,3907,0,0,3e-07,relative to the day's gross exposure |call| + |put| of the stored series,0,1.0295529022516574e-07,3907,2306.152618408203,1.653626281927244e-07,0.0
+new_full,QQQ,put_gex,3907,3907,3907,0,0,3e-07,relative to the day's gross exposure |call| + |put| of the stored series,0,1.0426306266341166e-07,3907,1626.608627319336,1.5091945010331424e-07,0.0
+new_full,QQQ,spot,3907,3907,3907,0,0,3e-07,relative to |spot|,0,0.0,0,0.0,,
+new_ex0dte,QQQ,net_gex,3907,3907,3907,0,0,3e-07,relative to |stored value|,0,6.077176469602394e-13,3785,4.9591064453125e-05,,
+new_ex0dte,QQQ,call_gex,3907,3907,3907,0,0,3e-07,relative to |stored value|,0,7.40171299685954e-15,3692,9.1552734375e-05,,
+new_ex0dte,QQQ,put_gex,3907,3907,3907,0,0,3e-07,relative to |stored value|,0,6.956460766414195e-15,3709,7.82012939453125e-05,,
+new_ex0dte,QQQ,gex_0dte,3907,3907,3907,0,0,3e-07,relative to |stored value|,0,1.432601049871481e-12,1372,4.76837158203125e-06,,
+new_ex0dte,QQQ,n_contracts,3907,3907,3907,0,0,3e-07,relative to |stored value|,0,0.0,0,0.0,,
+new_ex0dte,QQQ,n_0dte,3907,3907,3907,0,0,3e-07,relative to |stored value|,0,0.0,0,0.0,,
+new_ex0dte,QQQ,spot,3907,3907,3907,0,0,3e-07,relative to |spot|,0,0.0,0,0.0,,
+new_full,IWM,net_gex,4720,4720,4720,0,0,3e-07,relative to the day's gross exposure |call| + |put| of the stored series,0,1.0687285918840539e-07,4720,1808.6723251342773,5.420534495604832e-05,79.0
+new_full,IWM,call_gex,4720,4720,4720,0,0,3e-07,relative to the day's gross exposure |call| + |put| of the stored series,0,9.677222097639928e-08,4720,789.9178266525269,1.5529341042901326e-07,0.0
+new_full,IWM,put_gex,4720,4720,4720,0,0,3e-07,relative to the day's gross exposure |call| + |put| of the stored series,0,1.1704506536599915e-07,4720,1209.323917388916,1.5276523925555423e-07,0.0
+new_full,IWM,spot,4720,4720,4720,0,0,3e-07,relative to |spot|,0,0.0,0,0.0,,
+new_ex0dte,IWM,net_gex,4720,4720,4720,0,0,3e-07,relative to |stored value|,0,3.842682049191927e-13,4559,2.47955322265625e-05,,
+new_ex0dte,IWM,call_gex,4720,4720,4720,0,0,3e-07,relative to |stored value|,0,5.84313553338569e-15,4415,1.33514404296875e-05,,
+new_ex0dte,IWM,put_gex,4720,4720,4720,0,0,3e-07,relative to |stored value|,0,5.066265039878265e-15,4428,2.002716064453125e-05,,
+new_ex0dte,IWM,gex_0dte,4720,4720,4720,0,0,3e-07,relative to |stored value|,0,9.72609961410948e-14,1206,3.814697265625e-06,,
+new_ex0dte,IWM,n_contracts,4720,4720,4720,0,0,3e-07,relative to |stored value|,0,0.0,0,0.0,,
+new_ex0dte,IWM,n_0dte,4720,4720,4720,0,0,3e-07,relative to |stored value|,0,0.0,0,0.0,,
+new_ex0dte,IWM,spot,4720,4720,4720,0,0,3e-07,relative to |spot|,0,0.0,0,0.0,,

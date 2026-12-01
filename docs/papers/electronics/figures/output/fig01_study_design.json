@@ -1,15 +1,13 @@
 {
   "argv": [
     "fig01_study_design.py",
-    "--tables-dir",
-    "data/backups/gex_llm/tables",
     "--exclude-local"
   ],
   "code": [
     {
-      "git": "clean",
+      "git": "modified",
       "path": "docs/papers/electronics/figures/scripts/fig01_study_design.py",
-      "sha256": "e783bce2935a8b347b88af60c481dc481587532db26f8e9bb9911f9a967ee24f"
+      "sha256": "143202f365c03aa4c7cd0b2f4e69cb05a2ad83067558e12474ea0b6731486acb"
     },
     {
       "git": "clean",
@@ -17,12 +15,12 @@
       "sha256": "0319cf97a75a121f9e0d2321107869b5ef9d1cbaa99e6beeb508783ab4229fbf"
     },
     {
-      "git": "modified",
+      "git": "clean",
       "path": "docs/papers/electronics/figures/scripts/theme.py",
       "sha256": "e6c7b1e5baf8c2ceddae9728d191758517ffef6cd854369ac13c055432458f00"
     },
     {
-      "git": "modified",
+      "git": "clean",
       "path": "scripts/validation/electronics/common.py",
       "sha256": "a6da849b13555d85500958e5192d2e904e6ce239c3ac7ae77257f06ac01a901f"
     }
@@ -127,24 +125,24 @@
     "windows": 38592
   },
   "figure": "fig01_study_design",
-  "generated_utc": "2026-11-25T02:12:03+00:00",
+  "generated_utc": "2026-12-01T00:09:37+00:00",
   "git_dirty": true,
   "git_dirty_tracked": true,
-  "git_sha": "f23906cc37dd608ef783d8544b2de4267a00b7be",
+  "git_sha": "574258dee85ad724ddd83aec6b969aab7c8f7ca1",
   "outputs": {
     "pdf": {
-      "bytes": 23611,
+      "bytes": 23698,
       "path": "docs/papers/electronics/figures/output/fig01_study_design.pdf",
-      "sha256": "0b6934717de90d842c823745a8e8aad5a4f3451cabaa6eed00d1975986aece58"
+      "sha256": "a30e43c772313adcc08b26f48453b6dd06d938768df9ee185b696ec6ad4401ee"
     },
     "png": {
-      "bytes": 482784,
+      "bytes": 483957,
       "path": "docs/papers/electronics/figures/output/fig01_study_design.png",
       "pixels": [
         1842,
         1690
       ],
-      "sha256": "2e0c13d415d1e8157b4b3108d949cf47517d843f8e7499af8e4c6194b29b69bd"
+      "sha256": "7f75444da7862f8424015967097d4d4a34e4d9f592f2786c7b42afee12cc5aad"
     }
   },
   "results": {
