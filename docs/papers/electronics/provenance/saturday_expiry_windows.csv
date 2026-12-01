@@ -1,0 +1,12 @@
+series_key,symbol,year,fridays_with_saturday_expiry,n_windows,n_windows_with_friday,n_detect,n_detect_with_friday,n_detect_dropped,n_verdict_changed,n_gained,n_lost,first_friday,last_friday
+new_ex0dte,SPY,2008,11,224,211,0,0,0,0,0,0,2008-01-18,2008-12-19
+new_ex0dte,SPY,2009,12,252,252,0,0,0,0,0,0,2009-01-16,2009-12-18
+new_ex0dte,SPY,2010,12,252,252,0,0,0,0,0,0,2010-01-15,2010-12-17
+new_ex0dte,SPY,2011,12,252,252,0,0,0,0,0,0,2011-01-21,2011-12-16
+new_ex0dte,SPY,2012,12,250,250,0,0,0,0,0,0,2012-01-20,2012-12-21
+new_ex0dte,SPY,2013,12,252,252,0,0,0,0,0,0,2013-01-18,2013-12-20
+new_ex0dte,SPY,2014,11,252,243,21,21,21,0,0,0,2014-01-17,2014-12-19
+new_ex0dte,SPY,2015,2,252,49,4,0,4,0,0,0,2015-01-16,2015-12-18
+new_ex0dte,SPY,2016,0,252,21,56,0,56,0,0,0,,
+new_ex0dte,SPY,2017,0,251,0,45,0,45,0,0,0,,
+new_ex0dte,SPY,2018,0,250,0,60,0,60,0,0,0,,

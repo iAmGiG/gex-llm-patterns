@@ -1,0 +1,672 @@
+files:
+  gamma_source.csv:
+    generated_utc: '2026-11-30 23:44:27'
+    description: 'Provenance of the stored per-contract gamma: per symbol and year (to 2026-10-09) the rows of gex.options_chains_partitioned,
+      the rows that enter GEX (gamma IS NOT NULL AND open_interest > 0) and the same counts by data_source and by
+      greeks_source (NULL is its own value, written <NULL>).'
+    columns:
+      symbol: SPY, QQQ or IWM
+      year: calendar year of trading_date (2026 to 2026-10-09)
+      dimension: '''all'' (whole year), ''data_source'' or ''greeks_source'': the rows below it split the year by
+        that column'
+      value: the data_source text or greeks_source code of the group, <NULL> for NULL, 'all' for the whole year
+      n_rows: rows of the group
+      n_enter_gex: rows with gamma IS NOT NULL AND open_interest > 0 (the rows 01_build_series.py sums, before its
+        spot > 0 test)
+      n_gamma_null: rows with gamma NULL
+      n_gamma_zero: rows with gamma = 0
+      created_at_min: earliest created_at (insertion time, timestamp without time zone) in the group
+      created_at_max: latest created_at in the group
+    queries:
+      counts: SELECT CASE WHEN GROUPING(data_source) = 0 THEN 'data_source' WHEN GROUPING(greeks_source) = 0 THEN
+        'greeks_source' ELSE 'all' END AS dimension, CASE WHEN GROUPING(data_source) = 0 THEN coalesce(data_source,
+        '<NULL>') WHEN GROUPING(greeks_source) = 0 THEN coalesce(greeks_source::text, '<NULL>') ELSE 'all' END AS
+        value, count(*) AS n_rows, count(*) FILTER (WHERE gamma IS NOT NULL AND open_interest > 0) AS n_enter_gex,
+        count(*) FILTER (WHERE gamma IS NULL) AS n_gamma_null, count(*) FILTER (WHERE gamma = 0) AS n_gamma_zero,
+        min(created_at) AS created_at_min, max(created_at) AS created_at_max FROM gex.options_chains_partitioned
+        WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND %(hi)s GROUP BY GROUPING SETS ((), (data_source),
+        (greeks_source)) ORDER BY 1, 2
+      comments: SELECT 'column' AS kind, c.relname || '.' || a.attname AS what, col_description(c.oid, a.attnum)
+        AS comment FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace JOIN pg_attribute a ON a.attrelid
+        = c.oid WHERE n.nspname = 'gex' AND ((c.relname = 'options_chains_partitioned' AND a.attname IN ('gamma','greeks_source','data_source','iv_status','open_interest','volume','underlying_price','implied_volatility'))
+        OR (c.relname = 'options_daily_summary' AND a.attname IN ('total_gex','net_call_gex','net_put_gex','underlying_price','total_weighted_oi'))
+        OR (c.relname = 'intraday_snapshots' AND a.attname IN ('open_interest','gamma','greeks_source','snapshot_type'))
+        OR (c.relname = 'intraday_gex_summary' AND a.attname IN ('total_gex','snapshot_type'))) UNION ALL SELECT
+        'table', c.relname, obj_description(c.oid) FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
+        WHERE n.nspname = 'gex' AND c.relname IN ('options_chains_partitioned','options_daily_summary','v_options_daily_summary','spot_fill_log','intraday_snapshots','intraday_gex_summary')
+        ORDER BY 1, 2
+  coverage_by_year.csv:
+    generated_utc: '2026-11-30 23:45:19'
+    description: 'Coverage per symbol and year to 2026-10-09: NYSE trading days (common.nyse_trading_days, from
+      common.SYMBOL_START of the symbol), days present in gex.options_daily_summary and in the chains, the dates
+      missing, and per-day contract, strike and expiry counts of the rows that enter GEX.'
+    columns:
+      symbol: SPY, QQQ or IWM
+      year: calendar year
+      nyse_days: NYSE trading days of the year inside the symbol's registry range (QQQ starts 2011-01-01 in common.SYMBOL_START)
+      days_in_summary: distinct trading_date of the symbol in gex.options_daily_summary
+      days_in_chains: distinct trading_date in gex.options_chains_partitioned
+      missing_in_summary: NYSE days absent from the summary, ISO dates joined by ;
+      n_missing_in_summary: their number
+      missing_in_chains: NYSE days absent from the chains
+      in_summary_not_nyse: summary dates that are not NYSE days of the rule calendar
+      chain_days_not_in_summary: chain dates without a summary row
+      contracts_median: median over the days of the year of the rows entering GEX (gamma IS NOT NULL AND open_interest
+        > 0)
+      contracts_min: minimum per day
+      contracts_max: maximum per day
+      strikes_median: median per day of distinct strikes among the rows entering GEX
+      strikes_min: minimum
+      strikes_max: maximum
+      expiries_median: median per day of distinct expirations among the rows entering GEX
+      expiries_min: minimum
+      expiries_max: maximum
+    queries:
+      chain_days: SELECT trading_date, count(*) AS n_rows, count(*) FILTER (WHERE gamma IS NOT NULL AND open_interest
+        > 0) AS n_enter, count(DISTINCT strike) FILTER (WHERE gamma IS NOT NULL AND open_interest > 0) AS n_strikes,
+        count(DISTINCT expiration) FILTER (WHERE gamma IS NOT NULL AND open_interest > 0) AS n_expiries FROM gex.options_chains_partitioned
+        WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND %(hi)s GROUP BY trading_date ORDER BY trading_date
+      summary_days: SELECT trading_date FROM gex.options_daily_summary WHERE symbol = %(symbol)s AND trading_date
+        BETWEEN %(lo)s AND %(hi)s ORDER BY trading_date
+  oi_vintage.csv:
+    generated_utc: '2026-11-30 23:45:20'
+    description: 'Open-interest vintage test on SPY. If the open interest of a chain dated T were the T-1 close,
+      then a contract''s open interest changes between the chain of T-1 and the chain of T only if it traded on
+      T-1: contracts with volume 0 on T-1 would not change. If it were same-day, contracts that did not trade on
+      T-1 would still change after trading on T. Sample: for each year 2008 to 2026 and each of March, June, September
+      and December, the first NYSE trading day after the 10th (T-1) and the next trading day (T); 2026 has March,
+      June and September.'
+    columns:
+      symbol: SPY
+      year: year of T
+      month: month of the sample rule
+      date_prev: T-1 (first trading day after the 10th)
+      date_t: T (next trading day)
+      n_common: contracts (strike, option_type, expiration) present on both chains
+      n_oi_null: of those, with open_interest NULL on either day (excluded below)
+      vol_pos_n: common contracts with volume > 0 on T-1 and open interest on both days
+      vol_pos_changed: of them, open_interest on T differs from T-1
+      vol_zero_n: common contracts with volume = 0 on T-1 and open interest on both days
+      vol_zero_changed: of them, open_interest differs
+      vol_null_n: volume NULL on T-1
+      vol_null_changed: of them, open_interest differs
+      zero_then_traded_n: volume = 0 on T-1 and volume > 0 on T
+      zero_then_traded_changed: of them, open_interest differs on T (the same-day reading predicts changes here)
+      zero_zero_n: volume = 0 on both days
+      zero_zero_changed: of them, open_interest differs
+    queries:
+      pair: SELECT count(*) AS n_common, count(*) FILTER (WHERE a.open_interest IS NULL OR b.open_interest IS NULL)
+        AS n_oi_null, count(*) FILTER (WHERE a.volume > 0 AND a.open_interest IS NOT NULL AND b.open_interest IS
+        NOT NULL) AS vol_pos_n, count(*) FILTER (WHERE a.volume > 0 AND a.open_interest <> b.open_interest) AS vol_pos_changed,
+        count(*) FILTER (WHERE a.volume = 0 AND a.open_interest IS NOT NULL AND b.open_interest IS NOT NULL) AS
+        vol_zero_n, count(*) FILTER (WHERE a.volume = 0 AND a.open_interest <> b.open_interest) AS vol_zero_changed,
+        count(*) FILTER (WHERE a.volume IS NULL AND a.open_interest IS NOT NULL AND b.open_interest IS NOT NULL)
+        AS vol_null_n, count(*) FILTER (WHERE a.volume IS NULL AND a.open_interest <> b.open_interest) AS vol_null_changed,
+        count(*) FILTER (WHERE a.volume = 0 AND b.volume > 0 AND a.open_interest IS NOT NULL AND b.open_interest
+        IS NOT NULL) AS zero_then_traded_n, count(*) FILTER (WHERE a.volume = 0 AND b.volume > 0 AND a.open_interest
+        <> b.open_interest) AS zero_then_traded_changed, count(*) FILTER (WHERE a.volume = 0 AND b.volume = 0 AND
+        a.open_interest IS NOT NULL AND b.open_interest IS NOT NULL) AS zero_zero_n, count(*) FILTER (WHERE a.volume
+        = 0 AND b.volume = 0 AND a.open_interest <> b.open_interest) AS zero_zero_changed FROM gex.options_chains_partitioned
+        a JOIN gex.options_chains_partitioned b ON b.symbol = a.symbol AND b.strike = a.strike AND b.option_type
+        = a.option_type AND b.expiration = a.expiration WHERE a.symbol = %(symbol)s AND a.trading_date = %(prev)s
+        AND b.trading_date = %(day)s
+      rule: 'pairs from 09_db_provenance.sample_pairs(): first NYSE trading day after day 10 of March/June/September/December,
+        and the next trading day'
+  gamma_bs_check.csv:
+    generated_utc: '2026-11-30 23:45:21'
+    description: INDICATIVE ONLY, not a validation of the vendor's gamma. Ratio of the stored per-contract gamma
+      of SPY to Black-Scholes gamma phi(d1)/(S sigma sqrt(T)) computed from the stored implied volatility (a fraction,
+      e.g. 0.11244), the row's underlying_price, T = days to expiry / 365 (ACT/365), a flat rate (r = 0 and r =
+      5 percent) and no dividend yield, for contracts 7 to 120 days to expiry within 8 percent of the money with
+      implied volatility present, on the days of the open-interest sample (both T-1 and T of every pair). The stored
+      implied volatility, spot and rate convention of the vendor are not known to this check, so a ratio away from
+      1 does not by itself say the stored gamma is wrong.
+    columns:
+      level: '''all'' (pooled), ''year'' (pooled over the sample days of the year) or ''day'''
+      key: '''all'', the year or the date'
+      n_contracts: contracts in the group
+      n_gamma_zero: of them with stored gamma exactly 0 (ratio 0)
+      median_r0: median of stored gamma / Black-Scholes gamma at r = 0
+      p05_r0: 5th percentile at r = 0
+      p95_r0: 95th percentile at r = 0
+      median_r5: median at r = 5 percent
+      p05_r5: 5th percentile at r = 5 percent
+      p95_r5: 95th percentile at r = 5 percent
+    queries:
+      contracts: SELECT trading_date, strike::float8 AS strike, option_type, (expiration - trading_date) AS dte,
+        gamma::float8 AS gamma, implied_volatility::float8 AS iv, underlying_price::float8 AS spot FROM gex.options_chains_partitioned
+        WHERE symbol = 'SPY' AND trading_date = ANY(%(days)s) AND expiration - trading_date BETWEEN %(dte_lo)s AND
+        %(dte_hi)s AND trading_date BETWEEN %(lo)s AND %(hi)s AND underlying_price > 0 AND abs(strike / underlying_price
+        - 1) <= %(moneyness)s AND implied_volatility > 0 AND gamma IS NOT NULL
+    formula: gamma_BS = exp(-d1^2/2)/sqrt(2 pi) / (S sigma sqrt(T)), d1 = (ln(S/K) + (r + sigma^2/2) T)/(sigma sqrt(T))
+  intraday_oi_gamma.csv:
+    generated_utc: '2026-11-30 23:45:24'
+    description: 'For each day of the intraday_late series (SPY, snapshot_type ''final_rush'', the 51 days of tables/series/intraday_late_SPY.parquet):
+      contracts present both in the late snapshot (gex.intraday_snapshots at the snapshot timestamp the series stores)
+      and in the end-of-day chain of the same date (gex.options_chains_partitioned), and how many differ in open
+      interest and in gamma. Contracts are matched on strike (rounded to 2 decimals), option_type and expiration.'
+    columns:
+      trading_date: ET date of the snapshot
+      snapshot_timestamp_utc: source_timestamp of the stored series row
+      n_late: contracts in the late snapshot
+      n_eod: contracts in the end-of-day chain
+      n_both: contracts in both
+      n_oi_differs: of those in both, open_interest differs (IS DISTINCT FROM)
+      n_gamma_null_mismatch: gamma NULL on exactly one side
+      n_gamma_differs_1e9: gamma on both sides, relative difference |a-b|/max(|a|,|b|) above 1e-9 (includes float4
+        versus numeric representation)
+      n_gamma_differs_1e6: same, above 1e-6 (beyond float4 representation)
+      n_gamma_not_equal: gamma on both sides and not exactly equal as float8
+      n_gamma_both: contracts with gamma on both sides
+      mean_rel_gamma_diff: mean relative gamma difference over those
+      gex_late_snapshot: net_gex of the stored intraday_late series (late-snapshot GEX)
+      gex_end_of_day: net_gex of the stored new_full series of that date (end-of-day chain)
+    queries:
+      pair: WITH l AS (SELECT round(strike, 2) AS k, option_type AS t, expiration_date AS e, open_interest AS oi,
+        gamma::float8 AS g FROM gex.intraday_snapshots WHERE symbol = 'SPY' AND snapshot_type = %(snapshot_type)s
+        AND snapshot_timestamp = %(ts)s), d AS (SELECT round(strike::numeric, 2) AS k, option_type AS t, expiration
+        AS e, open_interest AS oi, gamma::float8 AS g FROM gex.options_chains_partitioned WHERE symbol = 'SPY' AND
+        trading_date = %(day)s) SELECT (SELECT count(*) FROM l) AS n_late, (SELECT count(*) FROM d) AS n_eod, count(*)
+        AS n_both, count(*) FILTER (WHERE l.oi IS DISTINCT FROM d.oi) AS n_oi_differs, count(*) FILTER (WHERE (l.g
+        IS NULL) <> (d.g IS NULL)) AS n_gamma_null_mismatch, count(*) FILTER (WHERE l.g IS NOT NULL AND d.g IS NOT
+        NULL AND abs(l.g - d.g) > 1e-9 * greatest(abs(l.g), abs(d.g))) AS n_gamma_differs_1e9, count(*) FILTER (WHERE
+        l.g IS NOT NULL AND d.g IS NOT NULL AND abs(l.g - d.g) > 1e-6 * greatest(abs(l.g), abs(d.g))) AS n_gamma_differs_1e6,
+        count(*) FILTER (WHERE l.g IS NOT NULL AND d.g IS NOT NULL AND l.g <> d.g) AS n_gamma_not_equal, count(*)
+        FILTER (WHERE l.g IS NOT NULL AND d.g IS NOT NULL) AS n_gamma_both, avg(abs(l.g - d.g) / nullif(greatest(abs(l.g),
+        abs(d.g)), 0)) FILTER (WHERE l.g IS NOT NULL AND d.g IS NOT NULL) AS mean_rel_gamma_diff FROM l JOIN d ON
+        d.k = l.k AND d.t = l.t AND d.e = l.e
+  saturday_expiry.csv:
+    generated_utc: '2026-11-30 23:45:46'
+    description: Saturday-dated monthly expiries (expiration = Friday + 1 day, seen on the Friday itself) per symbol
+      and year, 2008 to 2018 (the rule is asked through 2015; later years show where it ends). Share of the day's
+      GEX they carry, over the Fridays that have any.
+    columns:
+      symbol: SPY, QQQ or IWM
+      year: calendar year
+      fridays_in_chains: Fridays (trading_date) with at least one row entering GEX
+      fridays_with_saturday_expiry: Fridays F with contracts expiring on F + 1 day (a Saturday) among the rows entering
+        GEX
+      saturday_contracts_entering_gex: number of such contracts (gamma IS NOT NULL, open_interest > 0, underlying_price
+        > 0)
+      median_share_abs_net_gex: median over those Fridays of |sum of the Saturday contracts' signed GEX| / |the
+        day's net GEX|
+      median_share_gross_gex: median of sum |GEX| of the Saturday contracts / sum |GEX| of all contracts of the
+        day
+      max_share_abs_net_gex: maximum of the net share
+      first_year_without_saturday_expiry: first year after 2008 in which no Friday has any contract expiring on
+        the next day (any row of the chains, entering GEX or not; scanned 2008..2026-10-09)
+      saturday_contracts_all_rows: all rows with expiration = Friday + 1 day in that symbol-year, entering GEX or
+        not
+    queries:
+      per_day: WITH r AS (SELECT trading_date, expiration, option_type, CASE WHEN option_type = 'call' THEN 1.0
+        ELSE -1.0 END * gamma::float8 * open_interest::float8 * 100.0 * underlying_price::float8 * underlying_price::float8
+        * 0.01 AS gex, (expiration = trading_date + 1 AND extract(isodow FROM trading_date) = 5) AS sat FROM gex.options_chains_partitioned
+        WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND %(hi)s AND gamma IS NOT NULL AND open_interest
+        > 0 AND underlying_price > 0) SELECT trading_date, count(*) FILTER (WHERE sat) AS n_sat, sum(gex) FILTER
+        (WHERE sat) AS net_sat, sum(abs(gex)) FILTER (WHERE sat) AS gross_sat, sum(gex) AS net_day, sum(abs(gex))
+        AS gross_day FROM r GROUP BY trading_date HAVING count(*) FILTER (WHERE sat) > 0 OR extract(isodow FROM
+        trading_date) = 5 ORDER BY trading_date
+      any_row: SELECT count(*) AS n FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date
+        BETWEEN %(lo)s AND %(hi)s AND expiration = trading_date + 1 AND extract(isodow FROM trading_date) = 5
+  series_vs_db.csv:
+    generated_utc: '2026-11-30 23:46:53'
+    description: 'Comparison of each stored series (tables/series/*.parquet) with its live database source, by value:
+      the days present on both sides, the days that differ (exact equality of each column; NULL equals NULL), and
+      a sha256 of the value sequence (one line per common date: ISO date and the repr of each compared column) on
+      both sides. Written 2026-11-30; the check of 2026-11-04 was a calendar check, not a value check.'
+    columns:
+      series_key: stored series (common.SERIES) or a key of backups.gex_llm_regime_series
+      symbol: symbol
+      live_source: what the parquet was compared with
+      columns_compared: columns compared
+      days_db: days returned by the live source (finite net_gex)
+      days_parquet: days in the parquet
+      days_compared: days on both sides
+      days_only_in_db: days only in the live source
+      days_only_in_parquet: days only in the parquet
+      days_differ_<column>: days (among those compared) on which that column is not equal
+      days_differ_any: days on which any compared column differs
+      max_abs_diff: largest absolute difference over the differing cells
+      first_differing_day: earliest differing day, if any
+      sha256_db: sha256 of the value sequence of the live source over the common days
+      sha256_parquet: same for the parquet
+      hashes_equal: the two hashes agree
+    queries:
+      daily_summary: SELECT trading_date, total_gex::float8 AS net_gex, net_call_gex::float8 AS call_gex, net_put_gex::float8
+        AS put_gex, underlying_price AS spot FROM {table} WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s
+        AND %(hi)s ORDER BY trading_date
+      intraday: SELECT DISTINCT ON (et_date) et_date AS trading_date, snapshot_timestamp AS source_timestamp, total_gex::float8
+        AS net_gex, net_call_gex::float8 AS call_gex, net_put_gex::float8 AS put_gex, underlying_price::float8 AS
+        spot, total_contracts AS n_contracts FROM (SELECT *, (snapshot_timestamp AT TIME ZONE 'America/New_York')::date
+        AS et_date FROM gex.intraday_gex_summary WHERE symbol = %(symbol)s AND snapshot_type = %(snapshot_type)s
+        AND snapshot_timestamp >= %(ts_lo)s AND snapshot_timestamp < %(ts_hi)s) AS s WHERE et_date BETWEEN %(lo)s
+        AND %(hi)s ORDER BY et_date, snapshot_timestamp DESC
+      raw: SELECT trading_date, sum(gex) FILTER (WHERE expiration > trading_date) AS net_gex, coalesce(sum(gex)
+        FILTER (WHERE option_type = 'call' AND expiration > trading_date), 0.0::float8) AS call_gex, coalesce(sum(gex)
+        FILTER (WHERE option_type = 'put' AND expiration > trading_date), 0.0::float8) AS put_gex, count(*) FILTER
+        (WHERE expiration > trading_date) AS n_contracts, coalesce(sum(gex) FILTER (WHERE expiration = trading_date),
+        0.0::float8) AS gex_0dte, count(*) FILTER (WHERE expiration = trading_date) AS n_0dte, sum(gex) FILTER (WHERE
+        option_type = 'call') AS call_all, count(*) FILTER (WHERE option_type = 'call') AS n_call_all, coalesce(sum(gex)
+        FILTER (WHERE option_type = 'call' AND expiration = trading_date), 0.0::float8) AS call_0dte, count(*) FILTER
+        (WHERE option_type = 'call' AND expiration = trading_date) AS n_call_0dte, count(*) FILTER (WHERE expiration
+        < trading_date) AS n_expired, max(underlying_price) AS spot FROM (SELECT trading_date, expiration, option_type,
+        underlying_price, CASE WHEN option_type = 'call' THEN 1.0 ELSE -1.0 END * gamma::float8 * open_interest::float8
+        * 100.0 * underlying_price * underlying_price * 0.01 AS gex FROM (SELECT c.trading_date, c.expiration, c.option_type,
+        c.gamma, c.open_interest, coalesce(c.underlying_price::float8, f.spot_used::float8) AS underlying_price
+        FROM gex.options_chains_partitioned c {fill_join} WHERE c.symbol = %(symbol)s AND c.trading_date BETWEEN
+        %(lo)s AND %(hi)s AND c.gamma IS NOT NULL AND c.open_interest > 0) AS c WHERE underlying_price > 0) AS t
+        GROUP BY trading_date ORDER BY trading_date
+      series_table: SELECT series_key, symbol, trading_date, net_gex, call_gex, put_gex, gex_0dte, n_contracts,
+        n_0dte, spot FROM backups.gex_llm_regime_series ORDER BY series_key, symbol, trading_date
+    hash_definition: sha256 over lines '<ISO date>|<repr(float(value))>|...' (null for NULL/NaN), dates ascending,
+      common days only
+  extract_manifest.csv:
+    generated_utc: '2026-11-30 23:47:47'
+    description: 'Manifest of the git-ignored extract of the database (the files themselves are vendor data and
+      are not in git or in the deposit): one row per parquet file.'
+    columns:
+      file: path inside the extract folder
+      rows: rows in the file
+      bytes: file size
+      sha256: sha256 of the file
+      min_date: smallest value of the file's date column (trading_date, or snapshot_timestamp)
+      max_date: largest value
+      date_column: which column the dates are from
+    queries: {}
+  series_from_extract.csv:
+    generated_utc: '2026-11-30 23:47:46'
+    description: 'Sufficiency proof: the daily series new_full (call, put, net), new_ex0dte and call_only recomputed
+      from the chain extract alone (chains/<SYMBOL>/<year>.parquet and spot_fill_log.parquet) with the formulas
+      of 01_build_series.py and Supplement S1, compared with the stored series parquet. new_full is the sum over
+      all expiries (same-day included) and is compared with the float4 gex.options_daily_summary values the series
+      stores, within the supplement''s relative 3e-7 (of the day''s gross exposure, |call| + |put|); new_ex0dte
+      and call_only are float8 sums of the same rows as the stored ones and are compared the same way, relative
+      to the stored value.'
+    columns:
+      series_key: new_full, new_ex0dte or call_only
+      symbol: symbol
+      column: stored column compared
+      days_stored: finite-net_gex days of the stored series
+      days_recomputed: days recomputed from the extract
+      days_compared: days on both sides
+      days_stored_not_in_extract: stored days with no recomputed value
+      days_extract_not_in_stored: recomputed days not in the stored series (for call_only the years 2008 to 2019,
+        before the series starts on 2020-01-02)
+      tolerance: relative tolerance of Supplement S1 (3e-7)
+      basis: what the relative difference is divided by
+      days_beyond_tolerance: days whose relative difference exceeds the tolerance
+      max_rel_diff: maximum relative difference
+      days_not_bit_equal: days on which the two float64 values are not identical
+      max_abs_diff: maximum absolute difference
+      max_rel_diff_to_own_value: 'new_full only: maximum of |a-b|/|a| (relative to the value itself, not to the
+        gross exposure)'
+      days_beyond_tolerance_to_own_value: 'new_full only: days above the tolerance on that basis'
+    queries:
+      chains: SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s
+        AND %(hi)s ORDER BY trading_date, strike, option_type, expiration
+    formulas: gex = sign * gamma * open_interest * 100 * spot^2 * 0.01 (float64, multiplication order of SQL_RAW_GEX);
+      rows with gamma not null, open_interest > 0, spot > 0 (the chain's underlying_price, else spot_fill_log.spot_used
+      on in_summary days); new_ex0dte over expiration > trading_date
+  extract_verification.csv:
+    generated_utc: '2026-11-30 23:46:58'
+    description: Row counts of the extract files against count(*) in the database, taken after the extraction (2026-11-30).
+      The chain table is counted per symbol-year to 2026-10-09.
+    columns:
+      file: file in the extract folder
+      rows_in_database: count(*) of the same selection in the database
+      rows_in_extract: rows in the parquet file
+      equal: the two counts agree
+    queries:
+      chains: SELECT count(*) AS n FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date
+        BETWEEN %(lo)s AND %(hi)s
+  saturday_expiry_windows.csv:
+    generated_utc: '2026-12-01 00:07:25'
+    description: 'Windows of the series new_ex0dte (SPY) by year of the window end, 2008 to 2018: how many hold
+      at least one Friday with a Saturday-dated expiry (the Fridays of saturday_expiry.csv, taken from the extract
+      of the per-contract rows; the counts per year are checked against that file), how many of them the rule detects,
+      and the verdict of the rule when the Saturday-dated contracts are removed from the value of their Friday.
+      Read from the extract and the parquet tables, no database and no model call; the stored verdict of every window
+      is reproduced first.'
+    columns:
+      series_key: new_ex0dte
+      symbol: SPY
+      year: calendar year of window_end
+      fridays_with_saturday_expiry: Fridays of that year with contracts expiring the next day among the rows entering
+        GEX
+      n_windows: windows of new_ex0dte ending in the year
+      n_windows_with_friday: of these, windows whose 30 days hold such a Friday
+      n_detect: windows the rule detects (stored clf_should_detect, reproduced)
+      n_detect_with_friday: detected windows that hold such a Friday
+      n_detect_dropped: windows the rule detects when the Saturday-dated contracts are removed from the value of
+        their Friday
+      n_verdict_changed: windows whose verdict differs between the two
+      n_gained: not detected as stored, detected after the removal
+      n_lost: detected as stored, not detected after the removal
+      first_friday: first such Friday of the year
+      last_friday: last such Friday of the year
+    queries:
+      source: 'no SQL: chains/SPY/<year>.parquet of the extract, tables/series/new_ex0dte_SPY.parquet and tables/windows/new_ex0dte_SPY.parquet'
+quoted:
+  column_comment:intraday_gex_summary.snapshot_type: null
+  column_comment:intraday_gex_summary.total_gex: Total gamma exposure in dollars
+  column_comment:intraday_snapshots.gamma: null
+  column_comment:intraday_snapshots.greeks_source: '0=vendor (Alpha Vantage, to 2026-10-09) 1=bs_spot 2=black76_forward:
+    Black-76 on a parity forward, computed here, for the index roots since 2026-07-24 AND, since 2026-10-12, for
+    the equity contracts the vendor left without IV or Greeks (the #137 fallback; both populations carry 2) 3=vendor_cboe
+    (Cboe delayed quotes, equity rows from 2026-10-12) NULL=legacy vendor rows. theta / vega are in the same units
+    for every code (Issue #157). Known label exceptions: GME 2026-10-16 has 96 rows labelled 2 that carry Cboe vendor
+    values (4 decimals; a partial upsert, #154); GME 2026-10-13..15 had 44 rows labelled 3 that carried Black-76
+    values (converted, label left at 3). Issues #66, #115, #137, #157; docs/030.'
+  column_comment:intraday_snapshots.open_interest: null
+  column_comment:intraday_snapshots.snapshot_type: null
+  column_comment:options_chains_partitioned.data_source: 'Vendor tag: alpha_vantage (equities, 2008 to 2026-10-09),
+    alpha_vantage_realtime (SPX/SPXW/VIX/VIXW/DJX/DJXW, 2026-07-24 to 10-09), alpaca_indicative (XSP, 2026-07-24
+    to 10-09), cboe_delayed (every root from 2026-10-12: the 16:00-labelled sweep fetched 16:15 ET, Issue #115,
+    docs/030). The Alpha Vantage and Cboe gammas are different models (median relative difference 6% on SPY 2026-10-09):
+    a level break in the stored-gamma GEX at the vendor switch. cboe_delayed_nextday: fetched the next morning for
+    what the close missed. cboe_delayed_final_rush: 15,756 rows of NDX, NDXP and DJX on 2026-10-29 only, whose close
+    fetch found the books nearly empty: bid, ask, forward, IV and Greeks are from the 15:55 slot, OI, volume, last,
+    mark and rho from the close fetch, sizes NULL; the 922 NDXP contracts expiring that day stay as fetched, without
+    Greeks, as on any close. av_t1_from_slot: 163,344 rows of 66 equities on 2026-05-06 only, rebuilt on 2026-11-03
+    from the 2026-05-07 09:30 ET intraday_snapshots slots (a morning slot before 2026-07-25 holds the previous session''s
+    Alpha Vantage chain, Issue #64): bid, ask, last, volume, OI, IV and Greeks as the slot stores them, underlying_price
+    = equity_prices_daily.close of 05-06, mid_price / bid_ask_spread / days_to_expiration / in_the_money / intrinsic_value
+    derived from those, mark, bid_size, ask_size, rho, extrinsic_value, greeks_source and iv_status NULL (Issue
+    #194, docs/030 section 19).'
+  column_comment:options_chains_partitioned.gamma: null
+  column_comment:options_chains_partitioned.greeks_source: '0=vendor (Alpha Vantage, to 2026-10-09) 1=bs_spot 2=black76_forward:
+    Black-76 on a parity forward, computed here, for the index roots since 2026-07-24 AND, since 2026-10-12, for
+    the equity contracts the vendor left without IV or Greeks (the #137 fallback; both populations carry 2) 3=vendor_cboe
+    (Cboe delayed quotes, equity rows from 2026-10-12) NULL=legacy vendor rows. theta / vega are in the same units
+    for every code (Issue #157). Known label exceptions: the index-root rows written by collect_daily_options.py
+    --index before the provenance columns existed (2026-07-20..23, 08-25, 08-26, 09-03, 09-14, data_source alpha_vantage)
+    carry 2 since the #157 pass 2; the rows of those days with no Greeks at all (every DJXW and VIXW row, rows without
+    an IV) keep NULL. Issues #66, #115, #137, #157; docs/030.'
+  column_comment:options_chains_partitioned.implied_volatility: null
+  column_comment:options_chains_partitioned.iv_status: 'IvStatus enum (gex/implied_vol.py): 0=ok 1=no_converge 2=no_quote
+    3=below_intrinsic 4=zero_vega 5=unidentifiable 6=expired. NULL=Alpha Vantage vendor row. vendor_cboe rows (greeks_source
+    3): 0=vendor IV present, 4=vendor sent iv=0 (IV stored NULL), 2=no bid and no ask. #66, #115.'
+  column_comment:options_chains_partitioned.open_interest: null
+  column_comment:options_chains_partitioned.underlying_price: null
+  column_comment:options_chains_partitioned.volume: null
+  column_comment:options_daily_summary.net_call_gex: 'Call leg of total_gex (positive), stored-gamma convention
+    since the #74 rebuild.'
+  column_comment:options_daily_summary.net_put_gex: 'Put leg of total_gex (negative), stored-gamma convention since
+    the #74 rebuild.'
+  column_comment:options_daily_summary.total_gex: 'Net dealer GEX in $ per 1% move, calls positive / puts negative,
+    from the STORED per-contract gamma (includes 0DTE). For EQUITIES it ties out to SUM(gex.gex_strike_profile.total_gex)
+    for the day (within 2%); for the INDEX ROOTS it does not: a chain has one forward per expiry and the daily summary,
+    the strike profile and the intraday summary each scale by a different one (the daily row takes whichever expiry
+    holds the lowest strike), so index levels differ between the tables (SPX 2026-10-30: strike profile about 55%
+    above the per-contract own-forward total, daily row about 3%, Issue #179). Rebuilt 2026-10-08/09 (#74); earlier
+    rows used Black-Scholes on integer DTE and omitted every 0DTE contract.'
+  column_comment:options_daily_summary.total_weighted_oi: Total weight = sum(volume × open_interest)
+  column_comment:options_daily_summary.underlying_price: null
+  table_comment:intraday_gex_summary: 'PARENT PARTITION: GEX regime snapshots calculated at each intraday capture.
+    Query this - data in yearly children.'
+  table_comment:intraday_snapshots: 'PARENT PARTITION: real-time options snapshots, adaptive theta-decay schedule:
+    21 slots/day until 2026-09-29, 25/day from 2026-09-30 (15:33/15:36/15:43/15:46 added, Issue #75). Post-16:00
+    captures live in gex.intraday_post_close. Query this - data in yearly children.'
+  table_comment:options_chains_partitioned: 'PARENT PARTITION: per-contract end-of-day options chains, 2008-01-02
+    to present, Alpha Vantage to 2026-10-09 and Cboe delayed quotes from 2026-10-12. Query this table - data lives
+    in yearly children. One symbol-day has a missing side: XOM 2026-02-17 holds 695 puts and no calls (Alpha Vantage,
+    unrecoverable, Issue #164); no symbol-day lacks puts (scan of 2026-10-30).'
+  table_comment:options_daily_summary: 'Daily GEX + volatility + volume-weighted Greeks per symbol, 2008-01-02 to
+    present (one row per symbol-day with a chain and a spot). XOM 2026-02-17 was computed from puts only: net_call_gex
+    = 0, total_gex = -1.44e8, against +6.88e6 and +9.98e7 on the sessions either side (Issue #164).'
+  table_comment:spot_fill_log: Provenance of options_daily_summary / gex_strike_profile rows built with spot = equity_prices_daily.close
+    because the stored EOD chain has NULL underlying_price (#194, migration 058). Present only for days that passed
+    the put-call-parity gate (parity spot within 1% of the stored close). The chain rows keep underlying_price NULL.
+    Rows absent from this table were built from the chain's own underlying_price.
+  table_comment:v_options_daily_summary: 'v_options_daily_summary v2, 2026-11-07, adds per-tenor skew from vol_surface_cm;
+    skew_25d/skew_10d remain all-expiries. gex.options_daily_summary plus era and provenance flags (Issue #174,
+    migration 060) plus per-tenor skew and ATM vol (Issue #195, migration 062). Base columns unchanged. Use gamma_era
+    to condition on the 2026-10-12 vendor-gamma level break. For single-maturity skew use skew25_<tenor>d / skew10_<tenor>d
+    (put - call, from the EOD constant-maturity surface), not skew_25d / skew_10d, which take the nearest-delta
+    contract across all expiries. Cite the extract date and this view version for frozen extracts. Base columns
+    added after migration 062 do not appear until the view is re-created. Migration 067 (2026-11-08, #174): + oi_as_of_close
+    (the session whose close the OI reflects).'
+  doc:greeks_source_glossary: 'gex-database-infrastructure/docs/015_GLOSSARY.md:137: `greeks_source`: Per-row provenance
+    column (smallint, migration 031): NULL = vendor Greeks, 0 = vendor, 1 = Black-Scholes on spot, 2 = Black-76
+    on parity forward (all index rows). NULL covers every pre-031 row and every equity row since, because the equity
+    path never writes the column.'
+  doc:greeks_source_schema_map: 'gex-database-infrastructure/docs/012_DATABASE_SCHEMA_MAP.md:1143-1147: greeks_source:
+    0=vendor (Alpha Vantage), 1=bs_spot, 2=black76_forward, 3=vendor_cboe (every other equity row from 2026-10-12).
+    NULL = legacy vendor row (Alpha Vantage equity rows to 2026-10-09).'
+  doc:gamma_column: 'gex-database-infrastructure/docs/012_DATABASE_SCHEMA_MAP.md:121 (options_chains_partitioned.gamma):
+    ''Option gamma. Core input for GEX''. The database holds no comment on the column itself (col_description is
+    NULL).'
+  doc:gamma_era: 'gex-database-infrastructure/docs/021_RESEARCH_DATA_MAP.md (Era and provenance flags): view column
+    gamma_era = vendor_av to 2026-10-09, vendor_cboe from 2026-10-12 for equities.'
+  doc:oi_vintage:019_EXPIRY_PIN_RISK.md:20-26: 'gex-database-infrastructure/docs/019_EXPIRY_PIN_RISK.md:22: `open_interest`
+    on a chain dated T is the OCC figure as of the T-1 close. Confirmed on SPY 2026-09-18: OI was identical in every
+    intraday slot and equal to the EOD chain (5,175,455).'
+  doc:oi_vintage:021_RESEARCH_DATA_MAP.md:220-223: 'gex-database-infrastructure/docs/021_RESEARCH_DATA_MAP.md:220:
+    Open interest is OCC''s overnight figure, so a chain fetched during or at the end of session T carries the OI
+    of the close BEFORE T; a chain with data_source = ''cboe_delayed_nextday'' carries the OI of T''s own close
+    (owner decision 2026-11-08, migration 067: view column oi_as_of_close).'
+  doc:oi_vintage:012_DATABASE_SCHEMA_MAP.md:168-172: 'gex-database-infrastructure/docs/012_DATABASE_SCHEMA_MAP.md:168-172
+    (intraday_snapshots): every equity snapshot on day T holds T-1''s EOD chain; open_interest is correct as daily
+    data (OI is published overnight, so T-1 EOD OI is the proper value for day T).'
+  doc:oi_vintage:012_DATABASE_SCHEMA_MAP.md:743: 'gex-database-infrastructure/docs/012_DATABASE_SCHEMA_MAP.md:743
+    (expiry_pin_risk): open_interest on the chain dated T is the OCC figure as of the T-1 close.'
+  doc:oi_vintage:006_DATA_SOURCES.md:240: 'gex-database-infrastructure/docs/006_DATA_SOURCES.md:240: Alpaca trading
+    API open interest is T-2 stale (AV equity OI is T-1); recorded per row.'
+  saturday_expiry:first_year_without_by_symbol_entering_gex:
+    SPY: 2016
+    QQQ: 2016
+    IWM: 2016
+  saturday_expiry:years_scanned_for_first_year_without: 2008..2026 (any row with expiration = Friday + 1 day on
+    a Friday trading_date)
+  doc:saturday_expiry: 'gex-database-infrastructure/docs/019_EXPIRY_PIN_RISK.md:35: monthlies before 2015-02 are
+    stored as the Saturday after the third Friday (2008-09-20 ... 2015-01-17; 2015-12-19 too, listed before the
+    switch).'
+run:
+  date_utc: '2026-11-30 23:47:47'
+  script: scripts/validation/electronics/09_db_provenance.py
+  git_sha: ef9bbb3730aa
+  connection: common.connect (TCP 127.0.0.1)
+  server_version: PostgreSQL 18.6 on x86_64-conda-linux-gnu, compiled by x86_64-conda-linux-gnu-cc (conda-forge
+    gcc 15.3.0-7) 15.3.0, 64-bit
+  role: cregan1
+  session: read-only (conn.set_session(readonly=True)); SELECT only
+  chain_scans: one symbol-year per statement, SET LOCAL enable_seqscan=off and max_parallel_workers_per_gather=0
+  end_cap: '2026-10-09'
+extract:
+  location: data/backups/gex_llm/db_extract_20261130/ (git-ignored vendor data; same storage pool as the database;
+    not in the Zenodo deposit)
+  files: 65
+  rows: 60427689
+  bytes: 2004652327
+  format: parquet, zstd; real columns are float32 (the stored value), numeric columns are float64 (all hold <= 15
+    digits)
+  manifest: 'MANIFEST.csv in the extract folder (file, query, rows, bytes, sha256, min_date, max_date); tracked
+    copy without the query column: extract_manifest.csv'
+  queries:
+    SELECT * FROM backups.intraday_gex_summary_pre_rebuild_20261004:
+    - archive/intraday_gex_summary_pre_rebuild_20261004.parquet
+    SELECT * FROM backups.options_daily_summary_pre_rebuild_20261004:
+    - archive/options_daily_summary_pre_rebuild_20261004.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=IWM, trading_date 2008-01-01 .. 2008-12-31
+    : - chains/IWM/2008.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=IWM, trading_date 2009-01-01 .. 2009-12-31
+    : - chains/IWM/2009.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=IWM, trading_date 2010-01-01 .. 2010-12-31
+    : - chains/IWM/2010.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=IWM, trading_date 2011-01-01 .. 2011-12-31
+    : - chains/IWM/2011.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=IWM, trading_date 2012-01-01 .. 2012-12-31
+    : - chains/IWM/2012.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=IWM, trading_date 2013-01-01 .. 2013-12-31
+    : - chains/IWM/2013.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=IWM, trading_date 2014-01-01 .. 2014-12-31
+    : - chains/IWM/2014.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=IWM, trading_date 2015-01-01 .. 2015-12-31
+    : - chains/IWM/2015.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=IWM, trading_date 2016-01-01 .. 2016-12-31
+    : - chains/IWM/2016.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=IWM, trading_date 2017-01-01 .. 2017-12-31
+    : - chains/IWM/2017.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=IWM, trading_date 2018-01-01 .. 2018-12-31
+    : - chains/IWM/2018.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=IWM, trading_date 2019-01-01 .. 2019-12-31
+    : - chains/IWM/2019.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=IWM, trading_date 2020-01-01 .. 2020-12-31
+    : - chains/IWM/2020.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=IWM, trading_date 2021-01-01 .. 2021-12-31
+    : - chains/IWM/2021.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=IWM, trading_date 2022-01-01 .. 2022-12-31
+    : - chains/IWM/2022.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=IWM, trading_date 2023-01-01 .. 2023-12-31
+    : - chains/IWM/2023.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=IWM, trading_date 2024-01-01 .. 2024-12-31
+    : - chains/IWM/2024.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=IWM, trading_date 2025-01-01 .. 2025-12-31
+    : - chains/IWM/2025.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=IWM, trading_date 2026-01-01 .. 2026-10-09
+    : - chains/IWM/2026.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=QQQ, trading_date 2011-01-01 .. 2011-12-31
+    : - chains/QQQ/2011.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=QQQ, trading_date 2012-01-01 .. 2012-12-31
+    : - chains/QQQ/2012.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=QQQ, trading_date 2013-01-01 .. 2013-12-31
+    : - chains/QQQ/2013.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=QQQ, trading_date 2014-01-01 .. 2014-12-31
+    : - chains/QQQ/2014.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=QQQ, trading_date 2015-01-01 .. 2015-12-31
+    : - chains/QQQ/2015.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=QQQ, trading_date 2016-01-01 .. 2016-12-31
+    : - chains/QQQ/2016.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=QQQ, trading_date 2017-01-01 .. 2017-12-31
+    : - chains/QQQ/2017.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=QQQ, trading_date 2018-01-01 .. 2018-12-31
+    : - chains/QQQ/2018.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=QQQ, trading_date 2019-01-01 .. 2019-12-31
+    : - chains/QQQ/2019.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=QQQ, trading_date 2020-01-01 .. 2020-12-31
+    : - chains/QQQ/2020.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=QQQ, trading_date 2021-01-01 .. 2021-12-31
+    : - chains/QQQ/2021.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=QQQ, trading_date 2022-01-01 .. 2022-12-31
+    : - chains/QQQ/2022.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=QQQ, trading_date 2023-01-01 .. 2023-12-31
+    : - chains/QQQ/2023.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=QQQ, trading_date 2024-01-01 .. 2024-12-31
+    : - chains/QQQ/2024.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=QQQ, trading_date 2025-01-01 .. 2025-12-31
+    : - chains/QQQ/2025.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=QQQ, trading_date 2026-01-01 .. 2026-10-09
+    : - chains/QQQ/2026.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=SPY, trading_date 2008-01-01 .. 2008-12-31
+    : - chains/SPY/2008.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=SPY, trading_date 2009-01-01 .. 2009-12-31
+    : - chains/SPY/2009.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=SPY, trading_date 2010-01-01 .. 2010-12-31
+    : - chains/SPY/2010.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=SPY, trading_date 2011-01-01 .. 2011-12-31
+    : - chains/SPY/2011.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=SPY, trading_date 2012-01-01 .. 2012-12-31
+    : - chains/SPY/2012.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=SPY, trading_date 2013-01-01 .. 2013-12-31
+    : - chains/SPY/2013.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=SPY, trading_date 2014-01-01 .. 2014-12-31
+    : - chains/SPY/2014.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=SPY, trading_date 2015-01-01 .. 2015-12-31
+    : - chains/SPY/2015.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=SPY, trading_date 2016-01-01 .. 2016-12-31
+    : - chains/SPY/2016.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=SPY, trading_date 2017-01-01 .. 2017-12-31
+    : - chains/SPY/2017.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=SPY, trading_date 2018-01-01 .. 2018-12-31
+    : - chains/SPY/2018.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=SPY, trading_date 2019-01-01 .. 2019-12-31
+    : - chains/SPY/2019.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=SPY, trading_date 2020-01-01 .. 2020-12-31
+    : - chains/SPY/2020.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=SPY, trading_date 2021-01-01 .. 2021-12-31
+    : - chains/SPY/2021.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=SPY, trading_date 2022-01-01 .. 2022-12-31
+    : - chains/SPY/2022.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=SPY, trading_date 2023-01-01 .. 2023-12-31
+    : - chains/SPY/2023.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=SPY, trading_date 2024-01-01 .. 2024-12-31
+    : - chains/SPY/2024.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=SPY, trading_date 2025-01-01 .. 2025-12-31
+    : - chains/SPY/2025.parquet
+    ? SELECT * FROM gex.options_chains_partitioned WHERE symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND
+      %(hi)s ORDER BY trading_date, strike, option_type, expiration -- symbol=SPY, trading_date 2026-01-01 .. 2026-10-09
+    : - chains/SPY/2026.parquet
+    SELECT * FROM gex.options_daily_summary WHERE symbol = %(symbol)s ORDER BY trading_date:
+    - daily_summary/options_daily_summary_IWM.parquet
+    - daily_summary/options_daily_summary_QQQ.parquet
+    - daily_summary/options_daily_summary_SPY.parquet
+    ? SELECT symbol, trading_date, gamma_era, data_vendor, is_index_root, spot_from_close, spot_is_official_close,
+      oi_next_morning, chain_rebuilt_from_slot, knowable_at, oi_as_of_close FROM gex.v_options_daily_summary WHERE
+      symbol = %(symbol)s AND trading_date BETWEEN %(lo)s AND %(hi)s ORDER BY trading_date -- one statement per
+      calendar year
+    : - daily_summary/view_flags_IWM.parquet
+      - daily_summary/view_flags_QQQ.parquet
+      - daily_summary/view_flags_SPY.parquet
+    ? SELECT * FROM gex.intraday_gex_summary WHERE symbol = 'SPY' AND snapshot_timestamp >= %(lo)s AND snapshot_timestamp
+      < %(hi)s ORDER BY snapshot_timestamp, snapshot_type -- 2026-07-26 .. 2026-10-09 (UTC)
+    : - intraday/intraday_gex_summary_SPY.parquet
+    ? SELECT * FROM gex.intraday_snapshots WHERE symbol = 'SPY' AND snapshot_type = 'final_rush' AND snapshot_timestamp
+      = ANY(%(ts)s) ORDER BY snapshot_timestamp, strike, option_type, expiration_date -- the 51 snapshot timestamps
+      of tables/series/intraday_late_SPY.parquet
+    : - intraday/intraday_snapshots_SPY_final_rush.parquet
+    ? SELECT * FROM gex.spot_fill_log WHERE symbol IN ('SPY', 'QQQ', 'IWM') ORDER BY symbol, trading_date -- superset
+      of the rows 01_build_series reads (it takes in_summary rows)
+    : - spot_fill_log.parquet

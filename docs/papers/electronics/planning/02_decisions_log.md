@@ -54,6 +54,7 @@
 | D-35 | 2026-11-24 | The article as the public notice | Section 1.1 states which published results the article supersedes (D-20 amended); no correction filed with the publishers yet; 39 earlier call-only days reproduced in `05_report.py` |
 | D-36 | 2026-11-24 | Analyses added after the runs | Supplement S9 (moving-block intervals, the 5-point margin, contested windows, put-weight grid, scale-free thresholds, same-day-expiry pairs, lineage) and the later-date repeats were added after the runs and are exploratory; the article lists what was fixed before the runs |
 | D-37 | 2026-11-25 | Back matter and submission choices | Author roles as in the JRFM article; a short statement on the use of Anthropic's Claude in the acknowledgments and one sentence in Methods; Paper B goes to the same Special Issue; the cover letter does not mention the fee |
+| D-38 | 2026-11-30 | Secure the database facts; fill the Methods gap | What the papers need from the database is extracted before it may become unreachable (`provenance/`, a git-ignored extract of the per-contract rows); Methods now state where gamma comes from, the open-interest vintage and the coverage; the parquet tables are the record |
 | Q-01 | closed 2026-10-29 | QQQ and IWM floor effect | Closed by D-18 |
 | Q-02 | open | Wording and notices | What the Electronics paper says about the defect; which notices go to which venue and when; the status of AIAI |
 | Q-03 | open | Spend | Confirm spend for priority 2 and 3 (and optional 4) once the pilot cost is known; the upper estimate with the scaled arms is above the hard stop |
@@ -460,6 +461,14 @@
 - Still open (not decided here): the co-author's read and approval of both submissions, the data DOI (issue #274), and the formal notices to the publishers (D-35).
 - Encoded in: the back matter of `latex/Regan_Xie_Electronics.tex` and of `docs/papers/openweights/latex/Regan_Xie_OpenWeights.tex`, the last paragraph of Methods in both, and both cover letters.
 
+### D-38 What the papers need from the database, and the Methods gap (2026-11-30)
+
+- Date: 2026-11-30 (the corresponding author).
+- Decision: (1) what the papers need from the database is secured before it may become unreachable, because collection into it ended on 2026-11-19 and the server may not stay reachable: eleven tracked tables and a description file in `docs/papers/electronics/provenance/` (packaged under `provenance/` in the deposit), and a read-only extract of the per-contract rows in a git-ignored folder (`data/backups/gex_llm/db_extract_20261130/`); (2) the Methods gap is filled: the source of the stored gamma (Alpha Vantage, not documented by the vendor), the open-interest vintage (a chain dated T carries the open interest of the close of T-1), the coverage by year and the Saturday expiries before 2016, with the rule run again without those contracts (no verdict changes on the 2,739 SPY windows that end 2008 to 2018; Methods, Supplement S1); (3) three sentences are corrected: the intraday open interest does not differ from the end-of-day value (the two GEX values differ through gamma and the spot), the parquet files and not the database tables are the record, and the relative tolerance of 3e-7 of the stored series is stated on the day's gross exposure; (4) the parquet tables are the record of the papers, the database holds a loaded copy, and the stored series equal their database sources by value on every day compared (2026-11-30); (5) the extract is vendor data: it stays on the authors' storage, is not public and is not in the deposit.
+- Why: the statements of the manuscripts must hold without the database, and the facts that exist only there (the vendor tags, the open-interest test, the coverage) had no place in the text.
+- Not decided here: whether the extract may be copied off the storage pool that holds the database (it protects against the loss of the database, not of the pool); the licence basis of the deposit (issue #274).
+- Encoded in: `03_Methods.tex` (Daily GEX Series, Storage and Reproducibility), `05_Discussion.tex`, `07_Appendix_A_Data.tex`, the Data Availability Statement, Supplement S1 (last subsection) and S4, `check_numbers.py` (the `check_provenance` checks), `scripts/validation/electronics/09_db_provenance.py` and README section 5.6.
+
 ## 3. Open decisions for the authors
 
 ### Q-01 QQQ and IWM floor effect (closed)
@@ -582,3 +591,4 @@
 - 2026-11-24: D-35 added (the article as the public notice for now; the 39 earlier call-only days reproduced; abstract sentence and Section 1.1).
 - 2026-11-24: added D-36 (analyses and later-date repeats added after the runs are exploratory); addendum when the second repeat completed.
 - 2026-11-25: added D-37 (author roles, the statement on the AI assistant, Paper B to the same Special Issue, no mention of the fee).
+- 2026-11-30: added D-38 (what the papers need from the database is secured; the gamma source, the open-interest vintage and the coverage are stated; three sentences corrected).

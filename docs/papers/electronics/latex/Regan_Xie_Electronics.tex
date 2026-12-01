@@ -50,7 +50,7 @@
 \DeclareRobustCommand{\ident}[1]{\texttt{\detokenize{#1}}}
 
 % Figure registry: manuscript figures in order of first citation -> stems of ../figures/output/<stem>.png.
-% File numbers follow the figure list of the data audit (design memo, issue #261); manuscript numbers follow the text,
+% File numbers follow the figure list of the design memo (issue #261); manuscript numbers follow the text,
 % so Figures 3 to 6 sit at file numbers 04, 06, 05 and 07.  fig02 (one window), fig08 (2008 to 2019), fig09 (cross-asset),
 % fig10 (post-publication), fig11 (intraday) and fig12 (thresholds) are in the supplement (Regan_Xie_Electronics_Supplement.tex registers them).  Keep this block in step with ../figures/scripts.
 \newcommand{\figDesign}{fig01_study_design}
@@ -157,7 +157,7 @@ $^{1}$ \quad College of Computing and Software Engineering, Kennesaw State Unive
 \conflictsofinterest{The authors declare no conflict of interest.}
 
 % TODO(authors): add the Zenodo DOI once the record is created (issue #274) and update the access date at submission. The vendor's terms allow the deposit (decision D-31, 2026-11-08).
-\dataavailability{All code, the condensed per-window tables and the result files are available at \url{https://github.com/iAmGiG/gex-llm-patterns} (accessed on 2 November 2026). The full tables (daily series, windows, runs and detections) are deposited at Zenodo, in a deposit that a companion manuscript shares and that also holds the answers it reports; the DOI is added at submission. The options data were obtained from Alpha Vantage under a premium API subscription whose terms permit this use; the raw option chains are not part of the deposit, which holds the daily aggregates shown to the models.}
+\dataavailability{All code, the condensed per-window tables and the result files are available at \url{https://github.com/iAmGiG/gex-llm-patterns} (accessed on 2 November 2026). The full tables (daily series, windows, runs and detections) are deposited at Zenodo, in a deposit that a companion manuscript shares and that also holds the answers it reports; the DOI is added at submission. The options data were obtained from Alpha Vantage under a premium API subscription whose terms permit this use; the per-contract option chains are vendor data, are kept by the authors as a read-only extract and are not part of the deposit, which holds the daily aggregates shown to the models and a \texttt{provenance/} folder that documents the stored series.}
 
 \acknowledgments{We acknowledge the computational resources provided by the College of Computing and Software Engineering at Kennesaw State University. This research was conducted as part of the first author's doctoral dissertation. We thank Alpha Vantage for historical options market data, accessed under a premium API subscription. OpenAI's gpt-6-luna is the subject of investigation in this study and was accessed through the OpenAI Batch API. During this study the authors used Anthropic's Claude to write and run the analysis code and to draft and check the text. The authors have reviewed and edited the output and take full responsibility for the content of this publication.}
 
