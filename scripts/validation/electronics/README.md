@@ -26,7 +26,7 @@ been filed and the paper does not present itself as a correction), and this fold
 5. stores every input, label and answer, so that each number in the manuscript can be regenerated from stored tables.
 
 Written against the scripts and the contract on 2026-10-29. The state notes were refreshed on 2026-11-18 (`main` at `b148094`), and
-the statements that the audit of 2026-11-12 to 2026-11-18 found stale or contradictory were corrected then; the arm tables of
+the statements that a check of 2026-11-12 to 2026-11-18 found stale or contradictory were corrected then; the arm tables of
 section 3.3 are still the projections of 2026-10-29. The `--help` of each script is authoritative for flags. Read
 [00_design.md](../../../docs/papers/electronics/planning/00_design.md) for the reasoning,
 [02_decisions_log.md](../../../docs/papers/electronics/planning/02_decisions_log.md) for decisions (D-nn) and open
@@ -710,7 +710,7 @@ Section names (for `--only`): `detection_by_year`, `bridge_agreement`, `series_c
 `post_publication_2026`, `intraday`, `stats`, `cost_ledger`, `disagreements`, `llm_parse_stats`, `reported_vs_computed`,
 `missing_answer_bounds`, `published_input_gaps`, `drift`, `llm_departures`, `stored_analyses`, `unanswered_analyses`.
 
-**Analysis sections.** Four sections were added for the second paper and the review items of issues #289, #298 and #301.
+**Analysis sections.** Four sections were added for the second paper and for issues #289, #298 and #301.
 `stored_analyses` calls `stored_analyses.py` (E1 trivial comparators and contested windows, E2 put weight, E3 episodes and
 effective sample size, E4 period shift with margin, E6 scale-free thresholds, E9 same-day expiry, E13 lineage) and writes
 `stored_<analysis>.csv` (19 files) and `stored_analyses.yaml`; `unanswered_analyses` calls `unanswered_analyses.py` (census of
@@ -1135,7 +1135,7 @@ written out in `planning/02_decisions_log.md`; Q-01 (QQQ and IWM floor effect) i
 unscaled and the scaled arms. All arms of the registry have since been run (35,833 `gpt-6-luna` requests and the three
 open-weights models), so the gates below have been passed in practice; the decisions log of 2026-11-18 still lists Q-02 to
 Q-08 as open, and recording them as closed, or saying in the paper what was and was not fixed in advance, is for the
-authors to decide (audit finding C062).
+authors to decide.
 
 | Step | Waits for |
 |------|-----------|
@@ -1203,7 +1203,6 @@ Related:
 | `docs/papers/electronics/figures/` | figure scripts (`scripts/`: twelve figures, `run_all.py`, `theme.py`, `figdata.py`, `figllm.py`) and output |
 | `docs/papers/electronics/latex/`, `build.sh` | manuscript (MDPI Electronics class) |
 | `docs/papers/electronics/README.md` | the paper folder: status, layout, build, data provenance |
-| `docs/papers/electronics/audit/2026-11-12/` | the pre-submission audit (local only, excluded through `.git/info/exclude`, never committed) |
 | `docs/papers/CORRECTIONS.md` | public record of the findings about the published results (no notice filed so far, a formal revision is a later step; the Electronics paper carries the corrected analysis) |
 | `src/llm/mechanics_prompt_builder.py`, `src/validation/regime_classifier.py`, `src/utils/json_parser.py` | the reused prompt builder, deterministic classifier and fallback JSON parser |
 | `gex-database-infrastructure/docs/009_PROJECT_BACKUP_STRATEGY.md`, `docs/gex-llm-patterns/backup-schema.md` | storage rules and the documentation this project owes the database repository |

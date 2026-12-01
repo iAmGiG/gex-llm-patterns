@@ -28,7 +28,7 @@
     "version": "1.0",
     "language": "eng",
     "access_right": "open",
-    "license": "REPLACE_BEFORE_UPLOAD: the authors decide (open item B094). Planned value, as in the deposit README: Creative Commons Attribution 4.0 International, Zenodo id cc-by-4.0",
+    "license": "REPLACE_BEFORE_UPLOAD: the authors decide (issue #274). Planned value, as in the deposit README: Creative Commons Attribution 4.0 International, Zenodo id cc-by-4.0",
     "related_identifiers": [
       {
         "identifier": "https://github.com/iAmGiG/gex-llm-patterns",

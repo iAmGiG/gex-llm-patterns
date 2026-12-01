@@ -21,7 +21,7 @@ Input  results/detection_by_year.csv, the long table of 05_report.py, read by fi
   * a missing required series or year stops the figure; a missing optional series or year is logged, listed in the
     manifest (extra.gaps, extra.absent_optional_series) and named in the footnote, never silently left out.
 
-Window set (review item B013).  The complete series reaches back to 2008, so in 2020 it has 252 windows, 29 of which
+Window set.  The complete series reaches back to 2008, so in 2020 it has 252 windows, 29 of which
 end before the first window of the published inputs (2020-02-13).  By default every classifier bar is drawn on the
 windows that end on or after the first window end of the published inputs, so that the bars of one year compare the same
 windows; this changes the 2020 cells of the series that start earlier (pre-rebuild archive, complete series with and without
