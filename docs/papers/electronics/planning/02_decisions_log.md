@@ -55,6 +55,7 @@
 | D-36 | 2026-11-24 | Analyses added after the runs | Supplement S9 (moving-block intervals, the 5-point margin, contested windows, put-weight grid, scale-free thresholds, same-day-expiry pairs, lineage) and the later-date repeats were added after the runs and are exploratory; the article lists what was fixed before the runs |
 | D-37 | 2026-11-25 | Back matter and submission choices | Author roles as in the JRFM article; a short statement on the use of Anthropic's Claude in the acknowledgments and one sentence in Methods; Paper B goes to the same Special Issue; the cover letter does not mention the fee |
 | D-38 | 2026-11-30 | Secure the database facts; fill the Methods gap | What the papers need from the database is extracted before it may become unreachable (`provenance/`, a git-ignored extract of the per-contract rows); Methods now state where gamma comes from, the open-interest vintage and the coverage; the parquet tables are the record |
+| D-39 | 2026-12-07 | Preprints first, journal later | Both papers are posted to arXiv as preprints now; the journal submission to the Special Issue and the Zenodo deposit follow later; a preprint switch in each main file (issue #316) |
 | Q-01 | closed 2026-10-29 | QQQ and IWM floor effect | Closed by D-18 |
 | Q-02 | open | Wording and notices | What the Electronics paper says about the defect; which notices go to which venue and when; the status of AIAI |
 | Q-03 | open | Spend | Confirm spend for priority 2 and 3 (and optional 4) once the pilot cost is known; the upper estimate with the scaled arms is above the hard stop |
@@ -469,6 +470,15 @@
 - Not decided here: whether the extract may be copied off the storage pool that holds the database (it protects against the loss of the database, not of the pool); the licence basis of the deposit (issue #274).
 - Encoded in: `03_Methods.tex` (Daily GEX Series, Storage and Reproducibility), `05_Discussion.tex`, `07_Appendix_A_Data.tex`, the Data Availability Statement, Supplement S1 (last subsection) and S4, `check_numbers.py` (the `check_provenance` checks), `scripts/validation/electronics/09_db_provenance.py` and README section 5.6.
 
+### D-39 Preprints on arXiv first, journal submission later (2026-12-07)
+
+- Date: 2026-12-07 (the corresponding author, on the co-author's suggestion).
+- Decision: (1) both papers are posted to arXiv as preprints now; the journal submission to the *Electronics* Special Issue follows later; (2) the Zenodo deposit goes with the journal versions (issue #274), so the preprints describe the full tables as the data deposit that will be published then, and the code, the condensed tables and the result files stay on GitHub; the Data Availability Statement of the preprint no longer states that the vendor's terms permit the deposit, which is settled before the record is published; (3) each main file gets a preprint switch (`\preprinttrue`): no MDPI logo, no line numbers, no "submitted to Electronics" header, footer or copyright line; the text that differs between the versions (the Data Availability Statements and one sentence on the theme of the Special Issue in Paper A's Discussion) sits in `\ifpreprint ... \else ... \fi`, so `\preprintfalse` gives the journal version back; the Zenodo DOI marker is `TODO(journal)`, which `build.sh --final` counts only in journal mode; (4) the two papers cite each other as companion preprints, with the arXiv identifiers added in a second version once both are announced; (5) `docs/papers/arxiv_package.py` writes the arXiv source package of each paper from its Overleaf package, without comments and with only the preprint branch, and checks that the text of every page is unchanged; article and supplement are two top-level files.
+- Why: the preprints make both papers and the statement of what Paper A supersedes public now; the journal version waits.
+- Also changed: "companion manuscript" reads "companion paper"; Paper A's Discussion no longer says the raw option chains are left out "because of their size" (they are vendor data, as Methods says since D-38).
+- Not decided here: the arXiv licence and categories (proposed in issue #316: CC BY 4.0; q-fin.CP with cs.LG for Paper A, cs.LG with cs.CL for Paper B), which the corresponding author sets at upload.
+- Encoded in: both main files (preamble, Data Availability Statement), `03_Methods.tex`, `05_Discussion.tex`, `07_Appendix_A_Data.tex` of Paper A, `01_Introduction.tex` of Paper B, both `references.bib`, both `build.sh`, `docs/papers/arxiv_package.py`.
+
 ## 3. Open decisions for the authors
 
 ### Q-01 QQQ and IWM floor effect (closed)
@@ -592,3 +602,4 @@
 - 2026-11-24: added D-36 (analyses and later-date repeats added after the runs are exploratory); addendum when the second repeat completed.
 - 2026-11-25: added D-37 (author roles, the statement on the AI assistant, Paper B to the same Special Issue, no mention of the fee).
 - 2026-11-30: added D-38 (what the papers need from the database is secured; the gamma source, the open-interest vintage and the coverage are stated; three sentences corrected).
+- 2026-12-07: added D-39 (arXiv preprints first, journal submission and Zenodo deposit later; preprint switch in both main files).

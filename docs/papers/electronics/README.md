@@ -38,11 +38,12 @@ and the regime label is called a GEX label, not a demonstrated price regime.
   both papers. The two later-date repeats of the hosted model (2026-11-24, `full_spy#rep2` with 300 requests and `bridge_jan#rep2` with 200, $0.14 together) are a separate dated addition: with them 36,333 requests, $10.16 and 37,206 stored answers.
 - **Number check for the added analyses:** `check_numbers.py` ties the numbers of Supplement S9, the changed inference sentences, the later-date repeat, the counts and the cost to files and columns in `results/` (`~/miniconda3/envs/AutoGex/bin/python docs/papers/electronics/check_numbers.py`; `--emit` prints the S9 table rows); it exits 1 on a mismatch and does not cover the rest of the manuscript.
 
-## Status (2026-11-25)
+## Status (2026-12-07)
 
 | Part | State |
 |---|---|
 | Manuscript, [`latex/`](latex/) | Paper A of the two-paper split (decided 2026-11-23; see the next section): the article (33 pages; it was 51 before the split) and a separate supplement (34 pages, parts S1 to S9), one `.tex` file per part. `build.sh --strict` passes; `build.sh --final` fails while a `TODO(authors)` remains and lists the markers. One `% TODO(authors)` line remains in the main file (the Zenodo DOI and the access date, added at submission) and one in `submission/cover_letter.md` (the DOI). The author roles, the statement on the AI assistant, the venue of the companion paper and the cover-letter choices were decided on 2026-11-25 (decision D-37). The article states in Section 1.1 which AIAI and JRFM results it supersedes (decision D-35). `check_numbers.py` ties the numbers added since the split to `results/`. `docs/papers/build_all.sh --overleaf` writes one Overleaf zip per paper. Dr. Xie's review has not started. The text was revised in PRs #302, #306, #307, #308, #310 and #314 (see the row "Pre-submission check"). |
+| Preprint (arXiv) | Decision D-39 (2026-12-07): both papers go to arXiv first, and the journal submission and the Zenodo deposit follow later (issue #316). `\preprinttrue` in the main file gives the preprint layout and wording, `\preprintfalse` the journal version. `docs/papers/arxiv_package.py` writes `arxiv/Regan_Xie_Electronics_arxiv.zip` (git-ignored) from the Overleaf zip: no comments, only the preprint branch, article and supplement as two top-level files, text checked page by page against the unstripped build. The text for the arXiv form is in [`submission/arxiv_metadata.md`](submission/arxiv_metadata.md). |
 | Figures, [`figures/`](figures/) | 12 figure scripts, `run_all.py`, `theme.py`, `figdata.py`, `figllm.py`; all 12 figures drawn from `results/` into `figures/output/` (PNG, PDF and a provenance manifest each). |
 | Results, `results/` | Written by `scripts/validation/electronics/05_report.py` from the parquet tables: detection rates by arm and year, bridge agreement, series comparison, 0DTE decomposition, post-publication period, intraday check, overlap-aware statistics, cost ledger, disagreements, parse statistics, the gaps of the published inputs, the stored-data analyses of Supplement S9 (`stored_*.csv`), the later-date repeats (`drift_*.csv`), the direction of departures and, for the companion paper, the unanswered-window analyses (`unanswered_*.csv`). `report.yaml` records repository-relative paths. Re-run after every ingest. |
 | Model runs | 18 Batch-era arms stored: 15 run with gpt-6-luna and three backfills of the stored o4-mini answers (no API call); 35,833 gpt-6-luna requests, including the 1,121 windows asked again after the database fill of 2026-11-03, estimated at $10.02 at list price; 36,706 stored answers of these arms (34,784 + 1,922), as of 2026-11-10. Two later-date repeats of 2026-11-24 (`full_spy#rep2`, 300 windows; `bridge_jan#rep2`, 200 windows; $0.14) are a dated addition: 36,333 requests and $10.16 in all, 37,206 stored answers. Bridge gate passed: gpt-6-luna agrees with the published o4-mini labels on 99.6 % of 1,412 windows (kappa 0.99). The open-weights runs belong to the companion paper (`docs/papers/openweights/`); their answers are in the same tables and in the same Zenodo deposit but are not used or reported here. |
@@ -145,9 +146,10 @@ docs/papers/electronics/
 ```bash
 docs/papers/electronics/build.sh            # pdflatex, bibtex, pdflatex, pdflatex; page count and warning summary
 docs/papers/electronics/build.sh --strict   # as above, then exit 1 unless the manuscript is submission-ready
-docs/papers/electronics/build.sh --final    # --strict, and fail while a TODO(authors) marker (CRediT, Zenodo DOI) remains
+docs/papers/electronics/build.sh --final    # --strict, and fail while a TODO(authors) marker remains (in journal mode also a TODO(journal) marker: the Zenodo DOI)
 docs/papers/electronics/build.sh --overleaf # as --strict, then write the self-contained Overleaf zip, compiled in a clean folder first
 docs/papers/electronics/build.sh --clean    # remove the TeX build files (the PDFs are kept)
+python docs/papers/arxiv_package.py         # after docs/papers/build_all.sh --overleaf: the arXiv source packages of both papers
 ```
 
 Both papers at once: `docs/papers/build_all.sh` (`--strict` by default; `--final`, `--overleaf` and `--clean` are passed on). It runs this script and `docs/papers/openweights/build.sh`, prints one summary line per paper (pages, STRICT or FINAL result, open TODO markers) and exits 1 if either build fails.
@@ -289,15 +291,23 @@ ledger.
 | `08_package_release.py` | the Zenodo zip (git-ignored); `--check <zip>` regenerates `results/` from it |
 | `sql/gex_llm_regime_schema.sql` | the DDL, idempotent, applied only after approval |
 
-## Before submission
+## Before posting, and before the journal submission
 
 The pipeline steps, the runs, the figures, the report and the text of both manuscripts are done. What remains are author
-items.
+items (decision D-39: arXiv first, journal later).
 
-1. Review: Dr. Xie reads and approves both manuscripts on Overleaf (issues #261 and #284).
+Preprints (issue #316):
+
+1. Review: Dr. Xie reads both preprint versions on Overleaf.
+2. `docs/papers/build_all.sh --final` ends with `FINAL ok (preprint version)` for both papers; `docs/papers/build_all.sh --overleaf`, then `python docs/papers/arxiv_package.py`.
+3. Upload each `arxiv/<Main>_arxiv.zip` with the text of `submission/arxiv_metadata.md`; mark both `.tex` files as top-level. Once both are announced, a second version of each adds the other's arXiv identifier.
+
+Journal version (later; issues #261, #284 and #274):
+
+1. `\preprintfalse` in both main files.
 2. Data deposit: `scripts/validation/electronics/08_package_release.py` writes the zip (full tables, `provenance/`, README, checksums; no raw Batch JSONL), and `08_package_release.py --check <zip>` confirms that the zip alone regenerates `results/` (`regan_xie_electronics_tables_20261201.zip` passes). The written basis for the deposit licence is kept on file (see #274). After the review, create the Zenodo record and reserve its DOI (step-by-step in issue #274), add the DOI and the access date to the Data Availability Statement and the cover letter of each paper, and publish the record at submission. The parquet tables are the system of record, the database tables a loaded copy. The zip also carries the input and output of the three backfilled o4-mini runs (`raw_backfill/`, hashed in `MANIFEST.csv`), and its README names both papers (the deposit is shared with Paper B). `--tables` and `--raw-root` read the tables and the `r1_*` folders from another root. The git commits stamped in the provenance, with their status and the one local tag `archive/run-744e6cc`, are in [`planning/stamped_commits.md`](planning/stamped_commits.md); a draft of the Zenodo metadata and the steps are in `submission/zenodo_metadata.json` and `submission/zenodo_steps.md`.
 3. Submission form: the corresponding author's email on the MDPI form; the Special Issue deadline from MDPI's page (read in a browser).
-4. `docs/papers/build_all.sh --final` must end with `FINAL ok` for both papers (it fails while a `TODO(authors)` marker remains, and it checks the numbers that the supplement cites from the article). Strip the `% src:` comments from the submitted sources.
+4. `docs/papers/build_all.sh --final` must end with `FINAL ok (journal version)` for both papers (in journal mode it fails while the `TODO(journal)` marker of the DOI remains, and it checks the numbers that the supplement cites from the article). Strip the `% src:` comments from the submitted sources.
 
 ## Keeping Supplement S6 and S1 in step with the code
 

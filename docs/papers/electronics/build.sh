@@ -10,7 +10,8 @@
 #                not count), no "Working title" left in \Title, no reference that still changed in the last pass, and the
 #                hand-typed numbers that the article and the supplement use for each other match the .aux files.
 #                Open TODO(authors) markers are counted and reported, not failed.
-#   --final      --strict, and exit 1 while any TODO(authors) marker (CRediT, Zenodo DOI) remains in the sources
+#   --final      --strict, and exit 1 while any TODO(authors) marker remains in the sources, and, when the main file is in
+#                journal mode (\preprintfalse), while a TODO(journal) marker (the Zenodo DOI) remains
 #   --overleaf   build, then write overleaf/Regan_Xie_Electronics_overleaf.zip: a self-contained project (one .tex per part,
 #                Definitions/, figures/) that is compiled in a clean folder without the JRFM search paths before it is zipped
 #   --clean      remove the LaTeX build files (the PDFs are kept) and exit
@@ -117,6 +118,8 @@ TBD_BY_FILE=""; for f in "${ALL_SOURCES[@]}"; do TBD_BY_FILE="$TBD_BY_FILE ${f%.
 TITLE_OPEN=$({ live | grep -c 'Working title' || true; })
 TODO=$({ cat "${ALL_SOURCES[@]}" | grep -o 'TODO(' || true; } | wc -l)
 TODO_AUTHORS=$({ cat "${ALL_SOURCES[@]}" | grep -o 'TODO(authors)' || true; } | wc -l)
+TODO_JOURNAL=$({ cat "${ALL_SOURCES[@]}" | grep -o 'TODO(journal)' || true; } | wc -l)
+PREPRINT=$(grep -c '^\\preprinttrue' "$MAIN.tex" || true)   # 1: the arXiv version (decision D-39), 0: the journal version
 
 echo "=== SUCCESS: latex/$MAIN.pdf (${PAGES:-?} pages) ==="
 echo "undefined references/citations: $UNDEF   bibtex warnings: $BIBWARN   missing figures: $MISSING   unresolved \\tbd: $TBD (main file: $MAIN_TBD)   working title left: $TITLE_OPEN   open TODO markers: $TODO   overfull boxes: $OVERFULL"
@@ -140,7 +143,11 @@ if [ "$STRICT" -eq 1 ]; then
     die "FINAL: not ready to submit: $TODO_AUTHORS TODO(authors) marker(s) remain (CRediT roles, Zenodo DOI; grep -n 'TODO(authors)' latex/*.tex)"
   fi
   echo "STRICT: ok"
-  [ "$FINAL" -eq 0 ] || echo "FINAL: ok"
+  if [ "$FINAL" -eq 1 ] && [ "$PREPRINT" -eq 0 ] && [ "$TODO_JOURNAL" -gt 0 ]; then
+    grep -n 'TODO(journal)' "${ALL_SOURCES[@]}" | cut -c1-110 >&2 || true
+    die "FINAL: the journal version is not ready: $TODO_JOURNAL TODO(journal) marker(s) remain (Zenodo DOI)"
+  fi
+  [ "$FINAL" -eq 0 ] || echo "FINAL: ok ($([ "$PREPRINT" -eq 1 ] && echo 'preprint version' || echo 'journal version'))"
 fi
 
 if [ "$OVERLEAF" -eq 1 ]; then

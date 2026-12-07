@@ -8,7 +8,8 @@
 #                warnings, no missing figure files, no \tbd, no "Working title" left in \Title, no reference that still changed in
 #                the last pass, and a supplement whose table numbers match the ones the article cites.  A \pending marker (a result
 #                of a run that is still being made) is reported but does not fail --strict.
-#   --final      --strict, then exit 1 while a \pending marker or a TODO(authors) or TODO(runs) comment remains in the sources
+#   --final      --strict, then exit 1 while a \pending marker or a TODO(authors) or TODO(runs) comment remains in the sources,
+#                and, in journal mode (\preprintfalse in the main file), while a TODO(journal) comment (the Zenodo DOI) remains
 #   --overleaf   --strict, then write overleaf/Regan_Xie_OpenWeights_overleaf.zip: a self-contained project (one .tex per part,
 #                Definitions/, figures/) that is compiled in a clean folder without the JRFM search paths before it is zipped
 #   --clean      remove the LaTeX build files (the PDFs are kept) and exit
@@ -112,6 +113,8 @@ done
 TITLE_OPEN=$({ live | grep -c 'Working title' || true; })
 TODO_AUTHORS_SRC=$({ cat "${ALLSRC[@]}" | grep -o 'TODO(authors)' || true; } | wc -l)
 TODO_RUNS_SRC=$({ cat "${ALLSRC[@]}" | grep -o 'TODO(runs)' || true; } | wc -l)
+TODO_JOURNAL_SRC=$({ cat "${ALLSRC[@]}" | grep -o 'TODO(journal)' || true; } | wc -l)
+PREPRINT=$(grep -c '^\\preprinttrue' "$MAIN.tex" || true)   # 1: the arXiv version (decision D-39), 0: the journal version
 
 echo "=== SUCCESS: latex/$MAIN.pdf (${PAGES:-?} pages) ==="
 echo "undefined references/citations: $UNDEF   bibtex warnings: $BIBWARN   missing figures: $MISSING   unresolved \\tbd: $TBD   \\pending: $PENDING   working title left: $TITLE_OPEN   overfull boxes: $OVERFULL"
@@ -133,12 +136,13 @@ if [ "$STRICT" -eq 1 ]; then
     [ "$PENDING" -eq 0 ]        || WHY="$WHY; $PENDING \\pending marker(s) (by file:${PENDING_BY_FILE%,})"
     [ "$TODO_AUTHORS_SRC" -eq 0 ] || WHY="$WHY; $TODO_AUTHORS_SRC TODO(authors) comment(s) in the sources"
     [ "$TODO_RUNS_SRC" -eq 0 ]    || WHY="$WHY; $TODO_RUNS_SRC TODO(runs) comment(s) in the sources"
+    [ "$PREPRINT" -eq 1 ] || [ "$TODO_JOURNAL_SRC" -eq 0 ] || WHY="$WHY; $TODO_JOURNAL_SRC TODO(journal) comment(s) in the sources (journal version)"
   fi
   if [ "$FINAL" -eq 1 ] && [ "$TODO_AUTHORS_SRC$TODO_RUNS_SRC" != "00" ]; then  # name the markers, supplement files included
     echo "open markers:"; grep -n -E 'TODO\((authors|runs)\)' "${ALLSRC[@]}" | cut -c1-110 >&2 || true
   fi
   [ -z "$WHY" ] || die "STRICT: not clean:${WHY#;} (details in $MAIN.log and build_2_bibtex.log)"
-  if [ "$FINAL" -eq 1 ]; then echo "FINAL: ok"; else echo "STRICT: ok"; fi
+  if [ "$FINAL" -eq 1 ]; then echo "FINAL: ok ($([ "$PREPRINT" -eq 1 ] && echo 'preprint version' || echo 'journal version'))"; else echo "STRICT: ok"; fi
   [ "$PENDING" -eq 0 ] || echo "STRICT: note: $PENDING \\pending marker(s) remain (the Zenodo DOI)"
 fi
 
