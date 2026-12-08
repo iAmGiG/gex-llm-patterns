@@ -322,6 +322,9 @@ data/backups/gex_llm/**/*.jsonl
 !docs/papers/openweights/build.sh
 # open-weights paper: the Overleaf package and the LaTeX build logs are written by docs/papers/openweights/build.sh (the PDFs are kept)
 docs/papers/openweights/overleaf/
+# arXiv source packages written by docs/papers/arxiv_package.py (decision D-39)
+docs/papers/electronics/arxiv/
+docs/papers/openweights/arxiv/
 docs/papers/openweights/latex/build_*.log
 
 # C-Day poster template supplied by Dr. Xie (another student's finished poster): kept on this machine only;

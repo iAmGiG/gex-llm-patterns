@@ -13,7 +13,7 @@ This article supersedes parts of two earlier publications, our AIAI~2026 paper \
 \label{sec:introduction:motivation}
 
 % src: planning/forensics/2026-10-28_memo_published_inputs.md (raw table reloaded 2026-02-03; options_daily_summary rebuilt 2026-10-08); planning/02_decisions_log.md D-01 (404 model_not_found)
-The published run used o4-mini in January 2026. The model no longer answers inference requests (the endpoint returns \ident{model_not_found}). The raw options table was reloaded on 2026-02-03, and the daily GEX table was rebuilt on 2026-10-08 from stored per-contract gamma, with same-day expiries included (Section~\ref{sec:methods:lineage}). A result that depends on a model and on an input definition that can both disappear cannot be re-run, only re-interpreted. The study therefore recovers the exact inputs of the published run from the stored batch file, bridges a second model (gpt-6-luna) to o4-mini on these inputs, and stores every input, prompt and response. A hosted alias can be retired as well; a companion manuscript \cite{regan2026openweights} therefore repeats seven of these arms with open-weights models at fixed revisions on local hardware. This article reports none of those results, and the data deposit that the two papers share holds those answers as well (Appendix~\ref{app:data}).
+The published run used o4-mini in January 2026. The model no longer answers inference requests (the endpoint returns \ident{model_not_found}). The raw options table was reloaded on 2026-02-03, and the daily GEX table was rebuilt on 2026-10-08 from stored per-contract gamma, with same-day expiries included (Section~\ref{sec:methods:lineage}). A result that depends on a model and on an input definition that can both disappear cannot be re-run, only re-interpreted. The study therefore recovers the exact inputs of the published run from the stored batch file, bridges a second model (gpt-6-luna) to o4-mini on these inputs, and stores every input, prompt and response. A hosted alias can be retired as well; a companion paper \cite{regan2026openweights} therefore repeats seven of these arms with open-weights models at fixed revisions on local hardware. This article reports none of those results, and the data deposit that the two papers share holds those answers as well (Appendix~\ref{app:data}).
 
 \subsection{Relation to Prior Work}
 \label{sec:introduction:relation}
@@ -29,7 +29,7 @@ Relative to all three publications, the new elements are:
 \item an obfuscated-versus-dated rerun of the Phase~3 and~4 baselines; and
 \item a disclosed per-symbol scaling for QQQ and IWM (Supplementary Materials).
 \end{enumerate}
-The recap of the earlier design is limited to Section~\ref{sec:methods}. Nothing that is reported as new here is reported as new in the companion manuscript.
+The recap of the earlier design is limited to Section~\ref{sec:methods}. Nothing that is reported as new here is reported as new in the companion paper.
 
 \subsection{Research Questions}
 \label{sec:introduction:rqs}

@@ -40,8 +40,9 @@ Nothing under `docs/papers/electronics/` is edited by this folder; the figures r
 ```bash
 bash docs/papers/openweights/build.sh              # article and supplement, page counts, warning summary
 bash docs/papers/openweights/build.sh --strict     # also fails on undefined references, bibtex warnings, missing figures, \tbd, stale supplement numbers
-bash docs/papers/openweights/build.sh --final      # strict + fails while a \pending marker or a TODO(authors)/TODO(runs) comment remains
+bash docs/papers/openweights/build.sh --final      # strict + fails while a \pending marker or a TODO(authors)/TODO(runs) comment remains (in journal mode also TODO(journal): the Zenodo DOI)
 bash docs/papers/openweights/build.sh --overleaf   # strict + overleaf/Regan_Xie_OpenWeights_overleaf.zip (git-ignored)
+python docs/papers/arxiv_package.py openweights    # after --overleaf: arxiv/Regan_Xie_OpenWeights_arxiv.zip (git-ignored), see decision D-39
 ```
 
 Page count: 17 pages for the article and 10 for the supplement in the MDPI layout. The article states no page target of its own, and no venue rule is assumed; figures stay at full text width.
@@ -85,8 +86,10 @@ No `\pending` or `TODO(runs)` remains; `build.sh --final` fails only on the Zeno
 
 ## Open items for the authors
 
-CRediT roles, funding, acknowledgments and AI-use statement, the Zenodo DOI (one record with Paper A), the title of the
-companion manuscript in `references.bib`, the Special Issue (if any). The default sampling values of
+Decided: author roles, funding, acknowledgments and the statement on the AI assistant (D-37); preprint on arXiv first, journal
+submission to the same Special Issue as Paper A later (D-39, issue #316; `\preprinttrue` in the main file gives the preprint, `\preprintfalse`
+the journal version). Open: the co-author's read of the preprint version, the upload (text for the arXiv form in
+`submission/arxiv_metadata.md`), and for the journal version the Zenodo DOI (one record with Paper A, issue #274). The default sampling values of
 the existing runs are not stored in their run metadata: the paper states that they come from each model's
 `generation_config.json` (visible in the vLLM logs) and lists it as a limitation. Recoverable verdicts in truncated Qwen3-8B
 answers are mentioned only as future work, without numbers.
