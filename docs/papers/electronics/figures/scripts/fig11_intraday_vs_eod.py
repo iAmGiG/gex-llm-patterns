@@ -160,9 +160,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
     handles = [
         Line2D([0], [0], linestyle="none", marker="^", markersize=4.4, markerfacecolor=EOD_COLOR, markeredgecolor=EOD_COLOR,
-               label="End of day (new_full)"),
+               label="End of day (complete series)"),
         Line2D([0], [0], linestyle="none", marker="v", markersize=4.4, markerfacecolor=INTRADAY_COLOR, markeredgecolor=INTRADAY_COLOR,
-               label="Late-session snapshot (final_rush)"),
+               label="Late-session snapshot (19:55:59 UTC)"),
         figllm.patch_handle(EOD_COLOR, "Detected, end-of-day window"),
         figllm.patch_handle(INTRADAY_COLOR, "Detected, composite window"),
         figllm.patch_handle(REJECTED, "Rejected"),

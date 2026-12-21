@@ -42,7 +42,7 @@ and the regime label is called a GEX label, not a demonstrated price regime.
 
 | Part | State |
 |---|---|
-| Manuscript, [`latex/`](latex/) | Paper A of the two-paper split (decided 2026-11-23; see the next section): the article (33 pages; it was 51 before the split) and a separate supplement (34 pages, parts S1 to S9), one `.tex` file per part. `build.sh --strict` passes; `build.sh --final` fails while a `TODO(authors)` remains and lists the markers. One `% TODO(authors)` line remains in the main file (the Zenodo DOI and the access date, added at submission) and one in `submission/cover_letter.md` (the DOI). The author roles, the statement on the AI assistant, the venue of the companion paper and the cover-letter choices were decided on 2026-11-25 (decision D-37). The article states in Section 1 which AIAI and JRFM results it supersedes (decision D-35). `check_numbers.py` ties the numbers added since the split to `results/`. `docs/papers/build_all.sh --overleaf` writes one Overleaf zip per paper. Dr. Xie's review has not started. The text was revised in PRs #302, #306, #307, #308, #310 and #314 (see the row "Pre-submission check"). |
+| Manuscript, [`latex/`](latex/) | Paper A of the two-paper split (decided 2026-11-23; see the next section): the article (32 pages; it was 51 before the split) and a separate supplement (27 pages, parts S1 to S8), one `.tex` file per part. `build.sh --strict` passes; `build.sh --final` fails while a `TODO(authors)` remains and lists the markers. One `% TODO(authors)` line remains in the main file (the Zenodo DOI and the access date, added at submission) and one in `submission/cover_letter.md` (the DOI). The author roles, the statement on the AI assistant, the venue of the companion paper and the cover-letter choices were decided on 2026-11-25 (decision D-37). The article states in Section 1 which AIAI and JRFM results it supersedes (decision D-35). `check_numbers.py` ties the numbers added since the split to `results/`. `docs/papers/build_all.sh --overleaf` writes one Overleaf zip per paper. Dr. Xie's review has not started. The text was revised in PRs #302, #306, #307, #308, #310 and #314 (see the row "Pre-submission check"). |
 | Preprint (arXiv) | Decision D-39 (2026-12-07): both papers go to arXiv first, and the journal submission and the Zenodo deposit follow later (issue #316). `\preprinttrue` in the main file gives the preprint layout and wording, `\preprintfalse` the journal version. `docs/papers/arxiv_package.py` writes `arxiv/Regan_Xie_Electronics_arxiv.zip` (git-ignored) from the Overleaf zip: no comments, only the preprint branch, article and supplement as two top-level files, text checked page by page against the unstripped build. The text for the arXiv form is in [`submission/arxiv_metadata.md`](submission/arxiv_metadata.md). |
 | Figures, [`figures/`](figures/) | 12 figure scripts, `run_all.py`, `theme.py`, `figdata.py`, `figllm.py`; all 12 figures drawn from `results/` into `figures/output/` (PNG, PDF and a provenance manifest each). |
 | Results, `results/` | Written by `scripts/validation/electronics/05_report.py` from the parquet tables: detection rates by arm and year, bridge agreement, series comparison, 0DTE decomposition, post-publication period, intraday check, overlap-aware statistics, cost ledger, disagreements, parse statistics, the gaps of the published inputs, the stored-data analyses of Supplement S9 (`stored_*.csv`), the later-date repeats (`drift_*.csv`), the direction of departures and, for the companion paper, the unanswered-window analyses (`unanswered_*.csv`). `report.yaml` records repository-relative paths. Re-run after every ingest. |
@@ -126,10 +126,11 @@ docs/papers/electronics/
   latex/              Regan_Xie_Electronics.tex and one file per part: 01_Introduction, 02_Related_Work, 03_Methods,
                       04_01_Inputs ... 04_07_Dated (04_05_Scope merges the three scope checks), 05_Discussion,
                       06_Conclusion, 07_Appendix_A_Data; references.bib
-                      Regan_Xie_Electronics_Supplement.tex with S1_Series_SQL, S2_Run_Ledger, S3_Cross_Asset,
-                      S4_Intraday, S5_Fidelity, S6_Prompt (prompt, schema, request; was Appendix A of the article),
-                      S7_Tables (per-year tables; was Appendix B) and S8_Detail (one window, threshold sensitivity and 2008-2019
-                      figures, ablation, post-publication and windows tables)
+                      Regan_Xie_Electronics_Supplement.tex with S1_Provenance, S2_Cross_Asset, S3_Intraday, S4_Fidelity,
+                      S5_Prompt (the prompt), S6_Tables (per-year tables), S7_Detail (one window, threshold sensitivity and
+                      2008-2019 figures, ablation, post-publication and windows tables) and S8_Stored_Analyses
+                      (renumbered on 2026-12-21, issue #318: the old S2 run ledger, the SQL of the old S1 and the configuration,
+                      schema and request of the old S6 are re-run documentation in extra/supplement_*.tex)
   ../openweights/     the companion paper (Paper B), a separate folder
   overleaf/           the Overleaf zip written by build.sh --overleaf (not tracked by git)
   provenance/         eleven CSV tables and provenance.yaml written by 09_db_provenance.py on 2026-11-30 and 2026-12-01 (gamma source, open-interest vintage, coverage, Saturday expiries, series against the database, recomputation from the extract); packaged under provenance/ in the deposit
@@ -252,6 +253,29 @@ ledger.
 | 2026-10-12 | equity options move from Alpha Vantage to Cboe delayed quotes, so every window ends on or before 2026-10-09 |
 | 2026-11-19 | last session of options, intraday and price data in the database (Cboe refuses the node from that evening; no replacement source); no effect on the windows of this study |
 
+### The condensed files (moved from Appendix A of the article, issue #318)
+
+The repository keeps the condensed tables in `data/backups/gex_llm/condensed/` (counts of the hosted and backfilled arms of Paper A as
+of 2026-11-10; the files also hold the answers and runs of Paper B):
+
+- `detections.csv.gz`: one row per stored model answer (36,706 for the arms behind Paper A's results and 500 for the two later-date
+  repeats of 2026-11-24), with the verdict, the reported metrics and the parse status, without the reasoning or the raw text. Key:
+  `arm`, `series_key`, `symbol`, `window_end`, `model`, `prompt_version`.
+- `windows.csv.gz`: 38,592 rows, one per 30-day window, with the labels, the sha256 of the input as sent and the verdict of the
+  deterministic rule, without the sequences.
+- `series_index.csv`: 16 rows, one per series and symbol, with the row count, the first and last date, the source table and the hash
+  of the builder.
+- `runs.csv.gz`: 46 rows for the arms behind Paper A's results and two for the later-date repeats, one per Batch job, pilot or
+  backfilled run (and further rows for the local runs of Paper B), with the batch and file identifiers, the sha256 of the input and
+  output files, the token counts and the cost.
+- `run_records.jsonl.gz`: the manifest and the batch record of every run folder (`manifest.json` and `batch_<k>.json`), one line per file.
+
+Every detection rate and agreement figure can be recomputed from the first two files (join on `series_key`, `symbol` and
+`window_end`); the other numbers are in `results/`. The per-run files (`tables/runs/`, `manifest.json`, `batch_<k>.json`), the raw
+request and answer files (`input_<k>.jsonl`, `output_<k>.jsonl`) and the full tables stay on the authors' machine. The full tables are
+also loaded into the schema `backups` of the authors' PostgreSQL database (`gex_llm_regime_series`, `_windows`, `_runs`,
+`_detections` and the view `gex_llm_regime_rates_summary`); the parquet files are the record and the database holds a copy.
+
 ## Related issues and documents
 
 - [#261](https://github.com/iAmGiG/gex-llm-patterns/issues/261): this extension (corrections to its first post are in
@@ -309,15 +333,15 @@ Journal version (later; issues #261, #284 and #274):
 3. Submission form: the corresponding author's email on the MDPI form; the Special Issue deadline from MDPI's page (read in a browser).
 4. `docs/papers/build_all.sh --final` must end with `FINAL ok (journal version)` for both papers (in journal mode it fails while the `TODO(journal)` marker of the DOI remains, and it checks the numbers that the supplement cites from the article). Strip the `% src:` comments from the submitted sources.
 
-## Keeping Supplement S6 and S1 in step with the code
+## Keeping the prompt and the re-run documentation in step with the code
 
-The prompt, the schema and the request body of Section S6 of the supplement (until 2026-11-24 Appendix A of the article) are transcribed from
-`MechanicsPromptBuilder.build_regime_prompt`, `common.REGIME_JSON_SCHEMA` and `common.chat_body`. Sections S1.1 to S1.4 of the
-supplement are the four read-only statements run on 2026-10-28 (only their comment lines were edited for readers; the
-working folder is not in the repository, so the supplement is the repository's copy); S1.5 adds the statement of the
-scaling factor, tested read-only on 2026-10-29. After any change to the prompt, the
-schema or the model configuration, re-check Section S6 from the repository root (the typeset symbols are written `<=`,
-`>=` and `->` in the `.tex` file and set as symbols by the `prompt` listing style):
+The prompt of Section S5 of the supplement (`latex/S5_Prompt.tex`) is transcribed from `MechanicsPromptBuilder.build_regime_prompt`.
+The schema and the request body (`common.REGIME_JSON_SCHEMA`, `common.chat_body`) and the model configuration are re-run documentation in
+`extra/supplement_prompt_configuration.tex`; the four read-only statements run on 2026-10-28 and the statement of the scaling factor
+(tested read-only on 2026-10-29) are in `extra/supplement_series_sql.tex`, and the run ledger in `extra/supplement_run_ledger.tex`
+(all three moved out of the supplement on 2026-12-21, issue #318). After any change to the prompt, the schema or the model configuration,
+re-check them from the repository root (the typeset symbols are written `<=`, `>=` and `->` in the `.tex` file and set as symbols by the
+`prompt` listing style):
 
 ```bash
 python - <<'PY'
@@ -325,15 +349,16 @@ import json, re, sys
 sys.path.insert(0, "scripts/validation/electronics")
 import common
 
-tex = open("docs/papers/electronics/latex/S6_Prompt.tex").read()
-listing = lambda style: re.search(r"\\begin\{lstlisting\}\[style=%s[^\]]*\]\n(.*?)\n\\end\{lstlisting\}" % style, tex, re.S).group(1)
+prompt_tex = open("docs/papers/electronics/latex/S5_Prompt.tex").read()
+config_tex = open("docs/papers/electronics/extra/supplement_prompt_configuration.tex").read()
+listing = re.search(r"\\begin\{lstlisting\}\[style=prompt[^\]]*\]\n(.*?)\n\\end\{lstlisting\}", prompt_tex, re.S).group(1)
 seq = common.obfuscate([float(i) * 1e8 - 1.5e9 for i in range(30)])
 real = common.build_prompt(seq)
 table = "\n".join(l for l in real.split("\n") if l.startswith("Day T"))
-rebuilt = listing("prompt").replace("<=", "\u2264").replace(">=", "\u2265").replace("->", "\u2192").replace("{gex_data_table}", table)
-print("prompt (A.2) matches the code:", rebuilt == real)
-schema = json.loads(re.findall(r"\\begin\{lstlisting\}\[style=appcode\]\n(.*?)\n\\end\{lstlisting\}", tex, re.S)[0])
-print("schema (A.3) matches the code:", schema == common.chat_body("x")["response_format"])
+rebuilt = listing.replace("<=", "\u2264").replace(">=", "\u2265").replace("->", "\u2192").replace("{gex_data_table}", table)
+print("prompt (S5) matches the code:", rebuilt == real)
+schema = json.loads(re.findall(r"\\begin\{lstlisting\}\[style=appcode\]\n(.*?)\n\\end\{lstlisting\}", config_tex, re.S)[0])
+print("schema (extra) matches the code:", schema == common.chat_body("x")["response_format"])
 PY
 ```
 

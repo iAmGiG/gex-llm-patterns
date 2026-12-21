@@ -1,0 +1,40 @@
+\section{Fidelity of Model Answers by Condition}
+\label{sup:fidelity}
+
+Table~\ref{tab:fidelity} gives, for every condition, the numbers behind Figure~6 and Section~4.6 of the article.
+
+\begin{table}[H]
+\centering
+\caption{Fidelity of model answers to the deterministic classifier on the same windows, by condition: accuracy of the binary verdict, Cohen's kappa (-- where the classifier or the model labels every window alike), the share of answers whose reported counts, magnitude and persistence equal the computed values (0.5 day, \$0.05 billion, 0.5 percentage points), and the share with an exact sign-flip count. The stored o4-mini answers (published, 2024 baseline and 2020 baseline) form the first block.}
+\label{tab:fidelity}
+\footnotesize
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Condition & Windows & Accuracy (\%) & Cohen's kappa & Metrics agree (\%) & Flips exact (\%) \\
+\midrule
+% src: detection_by_year.csv label_source=llm scope=all, one row per arm (n_compared, agree_pct, kappa, metrics_agree_pct, sign_flips_exact_pct); -- where kappa is undefined (one label only)
+o4-mini, published & 1{,}412 & 100.0 & 1.000 & 99.4 & 100.0 \\
+o4-mini, 2024 baseline & 223 & 100.0 & 1.000 & 100.0 & 100.0 \\
+o4-mini, 2020 baseline & 223 & 100.0 & 1.000 & 100.0 & 100.0 \\
+\midrule
+Bridge & 1{,}476 & 99.6 & 0.992 & 98.1 & 95.2 \\
+Black--Scholes, SPY & 4{,}638 & 99.8 & 0.995 & 94.2 & 95.6 \\
+Complete, SPY & 4{,}691 & 99.7 & 0.985 & 92.7 & 93.4 \\
+No same-day, SPY & 4{,}691 & 99.7 & 0.984 & 93.5 & 94.4 \\
+Complete, QQQ & 3{,}878 & 100.0 & -- & 82.4 & 89.7 \\
+Complete, IWM & 4{,}691 & 100.0 & -- & 85.9 & 92.7 \\
+No same-day, QQQ & 1{,}700 & 100.0 & -- & 89.4 & 92.2 \\
+No same-day, IWM & 1{,}701 & 100.0 & -- & 86.0 & 89.2 \\
+Scaled, QQQ & 1{,}671 & 99.4 & 0.982 & 93.5 & 93.4 \\
+Scaled, IWM & 1{,}672 & 99.7 & 0.994 & 97.6 & 95.9 \\
+2024 baseline, relative & 223 & 99.6 & 0.985 & 98.2 & 96.4 \\
+2024 baseline, dated & 223 & 100.0 & 1.000 & 99.6 & 98.2 \\
+2020 baseline, relative & 223 & 100.0 & 1.000 & 100.0 & 100.0 \\
+2020 baseline, dated & 223 & 100.0 & 1.000 & 100.0 & 100.0 \\
+Intraday, SPY & 51 & 100.0 & -- & 96.1 & 92.2 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+% src: llm_departures.csv model=gpt-6-luna scope=arm arm=full_spy period=all (n_disagree 16, n_model_yes_rule_no 12, n_model_no_rule_yes 4, p_binomial 0.077) and scope=pooled period=all (n_arms 9, n_disagree 45, n_model_yes_rule_no 29, n_model_no_rule_yes 16, share_model_yes_pct 64.4, p_binomial 0.072)
+\paragraph{Direction of the departures.} On the nine SPY conditions (the file of departures leaves out the scaled QQQ and IWM conditions) the model differs from the rule in 45 windows, 29 of them detections that the rule rejects (64.4\%) and 16 rejections of a detection. On the complete SPY condition alone it differs in 16 windows, 12 of that kind. The exact binomial tests give $p=0.072$ and $p=0.077$; both are descriptive, because the conditions read overlapping windows. The departures lean toward detection, but the lean is not established.
