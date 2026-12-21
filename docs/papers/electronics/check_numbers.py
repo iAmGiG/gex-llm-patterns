@@ -534,6 +534,15 @@ def check_prose():
           round(pick(rd("stored_e2_put_weight_grid.csv"), put_weight=0.8, threshold_bn=5.0, period="2024-2025").rate_pct, 1), 28.9)
     check("E2 rate 2024-2025 at put weight 0.9 (put_weight=0.9)", round(pick(rd("stored_e2_put_weight_grid.csv"), put_weight=0.9, threshold_bn=5.0, period="2024-2025").rate_pct, 1), 17.9)
     check("E2 rate 2024-2025 at put weight 1.0 (put_weight=1.0)", round(pick(rd("stored_e2_put_weight_grid.csv"), put_weight=1.0, threshold_bn=5.0, period="2024-2025").rate_pct, 1), 12.0)
+    # Section 4.2, threshold sentence (issue #332): shift at equal weights by threshold, and the put-weight crossing by threshold
+    for t, want in ((3.0, -14.9), (6.0, -4.0), (6.4, 0.0), (6.5, 0.5), (7.0, 3.6)):
+        r_ = pick(m, window_set="all", baseline="2020-2023", threshold_bn=t, block_len=60, circular=False)
+        check(f"E4 shift against 2020-2023 at threshold {t} (stored_e4_shift_margin.csv window_set=all block_len=60 shift_pp)", round(r_.shift_pp, 1), want)
+    th = m[(m.window_set == "all") & (m.baseline == "2020-2023") & (m.block_len == 60) & (~m.circular) & (m.threshold_bn.between(3.0, 7.0))]
+    check("E4 intervals from 3 to 7 billion that contain zero (ci_lo_pp < 0 < ci_hi_pp)", int(((th.ci_lo_pp < 0) & (th.ci_hi_pp > 0)).sum()), len(th))
+    check("E4 shift positive above 6.4 billion only, from 3 to 7 billion (shift_pp > 0.05)", sorted(th[th.shift_pp > 0.05].threshold_bn.tolist()), [6.5, 7.0])
+    check("E2 sign change against 2020-2023 at threshold 3 (stored_e2_sign_crossings.csv put_weight)", round(pick(sc, threshold_bn=3.0, baseline="2020-2023").put_weight, 2), 0.70)
+    check("E2 sign change against 2020-2023 at threshold 7 (put_weight)", round(pick(sc, threshold_bn=7.0, baseline="2020-2023").put_weight, 2), 1.05)
     check("E4 thresholds whose upper limit is above the margin (n_thresholds - n_upper_below_margin)", s.n_thresholds - s.n_upper_below_margin, 11)
     check("E1 persistence and flips agreement 2024-2025 (stored_e1_comparators.csv arm=full_spy period=2024-2025 persistence_flips_agreement_pct)", x.persistence_flips_agreement_pct, 100.0)
     check("E1 flips-only agreement over all windows (period=all flips_only_agreement_pct)", round(pick(cmp_, arm="full_spy", period="all").flips_only_agreement_pct, 1), 63.7)
