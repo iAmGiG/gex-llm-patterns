@@ -9,7 +9,7 @@ Hosted models drift between versions and are withdrawn (Section~\ref{sec:introdu
 \subsection{Non-Determinism Under Settings Meant to Be Deterministic}
 \label{sec:background:nondeterminism}
 
-Repeated requests to a hosted model need not return the same answer, even at temperature zero \cite{ouyang2025nondeterminism}, and greedy decoding and sampling can differ in measured performance \cite{song2025greedy}. Locally, part of the variation comes from the numerics of inference: the batch size, the number of GPUs and the GPU version can change the generated responses, most strongly for reasoning models, where small rounding differences in early tokens can grow into different chains of thought \cite{yuan2025nondeterminism}. We therefore store the engine version, the seed and the sampling defaults of each run, repeat a sample of windows, and report the repeats with the caveat that they ran in the same job.
+Repeated requests to a hosted model need not return the same answer, even at temperature zero \cite{ouyang2025nondeterminism}, and greedy decoding and sampling can differ in measured performance \cite{song2025greedy}. Locally, part of the variation comes from the numerics of inference: the batch size, the number of GPUs and the GPU version can change the generated responses, most strongly for reasoning models, where small rounding differences in early tokens can grow into different chains of thought \cite{yuan2025nondeterminism}. We therefore store the engine version, the seed and the sampling defaults of each run and repeat a sample of windows.
 
 \subsection{Structured Output and the Order of the Answer}
 \label{sec:background:structured}
