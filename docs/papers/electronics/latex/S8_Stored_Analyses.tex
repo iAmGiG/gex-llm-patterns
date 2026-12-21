@@ -187,13 +187,13 @@ Table~\ref{tab:stored:era} pairs the complete series with the series without sam
 
 \begin{table}[H]
 \centering
-\caption{Same-day-expiry ablation by era, SPY (the era 2024--2025 lies inside the era 2023--2026, so the rows overlap): windows, rule rate on the complete series (full) and without same-day expiries (ex-0DTE) in percent, windows detected by both series, only by the complete series and only without same-day expiries, discordant windows (detected by one series only), the gap (full minus ex-0DTE rate, in points) and Cohen's kappa between the two label sets (-- where neither series detects a window).}
+\caption{Same-day-expiry ablation by era, SPY (the era 2024--2025 lies inside the era 2023--2026, so the rows overlap): windows, rule rate on the complete series (Complete) and without same-day expiries (No same-day) in percent, windows detected by both series, only by the complete series and only without same-day expiries, discordant windows (detected by one series only), the gap (Complete minus No same-day rate, in points) and Cohen's kappa between the two label sets (-- where neither series detects a window).}
 \label{tab:stored:era}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrrrrrrrrr@{}}
 \toprule
-Window ends & Windows & Full & Ex-0DTE & Both & Only full & Only ex-0DTE & Discordant & Gap & Kappa \\
+Window ends & Windows & Complete & No same-day & Both & Only complete & Only no same-day & Discordant & Gap & Kappa \\
 \midrule
 2008--2013 & 1{,}482 & 0.0 & 0.0 & 0 & 0 & 0 & 0 & 0.0 & -- \\
 2014--2022 & 2{,}263 & 20.8 & 13.8 & 290 & 181 & 23 & 204 & 7.0 & 0.688 \\
@@ -227,7 +227,7 @@ Year & Of absolute net & Of gross & Gross removed & Days with sign change \\
 \label{sup:stored:e13}
 
 % src: stored_e13_lineage_by_break.csv (published_vs complete, call_only, hybrid; part; n_windows, equal, different); stored_e13_day_match.csv (candidate call_only_call part from the break 565 of 565; complete_net before the break 900 of 940); stored_e13_lineage_by_year.csv comparison=published vs call_only year 2024 and 2025 (different 0); break_date 2023-09-29 in stored_analyses.yaml parameters
-Table~\ref{tab:stored:lineage} compares the January labels of the published inputs with the labels that three series give for the same windows. The break is 2023-09-29. Of the 911 published windows that end before it, 865 have the verdict of the complete series and 46 differ (the 39 earlier call-only days of Section~4.1 of the article); of the 536 windows that start on or after it, all 536 have the verdict of the call-only series and 78 have that of the complete series. A hybrid series, equal to the published inputs up to the break and to the call leg after it, reproduces the published verdict on 865 of the 911 windows before the break, on 28 of the 29 windows that span it and on all 536 windows after it. On the daily values, all 565 days from the break equal the call leg of the complete series, and 900 of the 940 earlier days equal the complete net GEX. Every window of 2024 and 2025 has the same verdict on the published inputs and on the call-only series. The labels of the published run therefore follow from the complete series until the break and from its call leg after it, which agrees with the data statement of Section~4.1 of the article.
+Table~\ref{tab:stored:lineage} compares the published labels with the labels that three series give for the same windows. The break is 2023-09-29. Of the 911 published windows that end before it, 865 have the verdict of the complete series and 46 differ (the 39 earlier call-only days of Section~4.1 of the article); of the 536 windows that start on or after it, all 536 have the verdict of the call-only series and 78 have that of the complete series. A hybrid series, equal to the published inputs up to the break and to the call leg after it, reproduces the published verdict on 865 of the 911 windows before the break, on 28 of the 29 windows that span it and on all 536 windows after it. On the daily values, all 565 days from the break equal the call leg of the complete series, and 900 of the 940 earlier days equal the complete net GEX. Every window of 2024 and 2025 has the same verdict on the published inputs and on the call-only series. The labels of the published run therefore follow from the complete series until the break and from its call leg after it, which agrees with the data statement of Section~4.1 of the article.
 
 \begin{table}[H]
 \centering

@@ -7,7 +7,7 @@ Table~\ref{tab:results} gives the verdicts of the three models against the rule 
 % src: detection_by_year.csv label_source=classifier scope=all (rate_pct of jan2026_phase4a, new_full, new_ex0dte, p3_2024, p3_2024_dated, p4_2020, p4_2020_dated, symbol SPY) and label_source=llm scope=all arm=bridge_jan, full_spy, ex0dte_spy, p34_* (rate_pct), from Paper A; agree_pct and kappa of the oss_, llama_ and qwen_ arms; n_parsed / n_windows of the qwen_ arms; unanswered_agreement_variants.csv arm=qwen_full_spy period=all (agree_pct_answered 98.692344, agree_pct_unans_error 88.488595)
 \begin{table}[!t]
 \centering
-\caption{The open-weights models against the rule, by condition. Windows of the condition; detection rate in percent of the rule and of gpt-6-luna over all windows (both columns are results of Paper A, shown for reference); agreement with the rule in percent (Cohen's kappa in brackets) of each open-weights model on the windows that it answered; and the share of windows that Qwen3-8B answered within 8{,}000 completion tokens. The agreement of Qwen3-8B is over the windows it answered; counting its unanswered windows as errors, it is 88.5\% on the complete series (Section~\ref{sec:results:qwen}). gpt-oss-20b answered every window except two of the complete series, and Llama~3.1~8B every window. The the bridge condition row compares with the rule over all 1{,}476 windows, not with o4-mini over the 1{,}412 stored verdicts.}
+\caption{The open-weights models against the rule, by condition. Windows of the condition; detection rate in percent of the rule and of gpt-6-luna over all windows (both columns are results of Paper A, shown for reference); agreement with the rule in percent (Cohen's kappa in brackets) of each open-weights model on the windows that it answered; and the share of windows that Qwen3-8B answered within 8{,}000 completion tokens. The agreement of Qwen3-8B is over the windows it answered; counting its unanswered windows as errors, it is 88.5\% on the complete series (Section~\ref{sec:results:qwen}). gpt-oss-20b answered every window except two of the complete series, and Llama~3.1~8B every window. The bridge row compares with the rule over all 1{,}476 windows, not with o4-mini over the 1{,}412 stored verdicts.}
 \label{tab:results}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -15,7 +15,7 @@ Table~\ref{tab:results} gives the verdicts of the three models against the rule 
 \toprule
 & & \multicolumn{2}{c}{Rate (Paper A)} & \multicolumn{3}{c}{Agreement with the rule} & Qwen3-8B \\
 \cmidrule(lr){3-4}\cmidrule(lr){5-7}
-Arm & Windows & Rule & gpt-6-luna & gpt-oss-20b & Llama~3.1~8B & Qwen3-8B & answered \\
+Condition & Windows & Rule & gpt-6-luna & gpt-oss-20b & Llama~3.1~8B & Qwen3-8B & answered \\
 \midrule
 Bridge & 1{,}476 & 45.2 & 45.5 & 99.6 (0.992) & 45.2 (0.000) & 98.9 (0.978) & 91.1 \\
 Complete & 4{,}691 & 13.0 & 13.2 & 99.7 (0.988) & 13.0 (0.000) & 98.7 (0.948) & 89.7 \\

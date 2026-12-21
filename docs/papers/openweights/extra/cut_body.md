@@ -47,3 +47,7 @@ Constraining the output to a schema makes answers machine-readable, but it can c
 
 Open-weights models can be pinned to a repository revision, run offline on local hardware and run again later with an engine whose version and seed are recorded. We use gpt-oss-20b \cite{openai2025gptoss}, Llama~3.1~8B \cite{grattafiori2024llama3} and Qwen3-8B \cite{yang2025qwen3} with vLLM \cite{kwon2023vllm}. Open weights remove the dependence on a provider, not on the engine, the numerics or the hardware, and a model of 8 to 20 billion parameters may not do what a hosted frontier model did; whether it does is the empirical question of this paper. Benchmark contamination threatens evaluations of any model \cite{dong2024generalization}; we keep it out of the design as far as possible, since the task is a stated rule on rounded numbers without dates or tickers; what the agreement can and cannot show is stated in Section~\ref{sec:discussion:what}.
 ```
+
+## After the cold reads (issue #318, final fix PR)
+
+- Cut from Methods, Section 3.7 (run machinery, internal decision code): "In the run of D-33 two chunks did not start at first because two workers had chosen the same GPU; they were run later without any change of request or setting."

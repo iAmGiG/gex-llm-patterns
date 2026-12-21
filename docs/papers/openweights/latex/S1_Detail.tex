@@ -27,7 +27,7 @@ Repeated requests give the first verdict again in 74 of 74 bridge windows, 234 o
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
-Arm & Windows & Rule & gpt-6-luna & gpt-oss-20b & vs gpt-6-luna & vs rule \\
+Condition & Windows & Rule & gpt-6-luna & gpt-oss-20b & vs gpt-6-luna & vs rule \\
 \midrule
 Bridge & 1{,}476 & 45.2 (667) & 45.5 (671) & 45.6 (673) & 99.2 (0.984) & 99.6 (0.992) \\
 Complete & 4{,}689 & 13.0 (609) & 13.2 (617) & 13.2 (617) & 99.4 (0.973) & 99.7 (0.988) \\
@@ -55,7 +55,7 @@ Every answer of Llama~3.1~8B parses at the first attempt and none comes near the
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
-Arm & Windows & Detected & vs rule & Mean $|\mathrm{GEX}|$ within 5\% & Flips exact & Repeats equal \\
+Condition & Windows & Detected & vs rule & Mean $|\mathrm{GEX}|$ within 5\% & Flips exact & Repeats equal \\
 \midrule
 Bridge & 1{,}476 & 1{,}476 & 45.2 (0.000) & 41.6 & 12.1 & 74 of 74 \\
 Complete & 4{,}691 & 4{,}690 & 13.0 (0.000) & 19.1 & 11.0 & 235 of 235 \\
@@ -88,7 +88,7 @@ Of the 99 windows that Qwen3-8B detects and the rule rejects, 83 fail only the l
 \toprule
 & & \multicolumn{3}{c}{Answered} & \multicolumn{2}{c}{Agreement} & \multicolumn{2}{c}{Detection rate} \\
 \cmidrule(lr){3-5}\cmidrule(lr){6-7}\cmidrule(lr){8-9}
-Arm & Windows & All & Rule detects & Rule rejects & Rule & gpt-6-luna & Bounds & Rule \\
+Condition & Windows & All & Rule detects & Rule rejects & Rule & gpt-6-luna & Bounds & Rule \\
 \midrule
 Bridge & 1{,}476 & 91.1 & 99.9 & 83.9 & 98.9 (0.978) & 98.6 (0.972) & 45.9--54.7 & 45.2 \\
 Complete & 4{,}691 & 89.7 & 98.9 & 88.3 & 98.7 (0.948) & 98.5 (0.941) & 13.8--24.2 & 13.0 \\
@@ -115,7 +115,7 @@ Qwen3-8B left 1{,}032 of the 11{,}750 windows of its seven conditions without a 
 \setlength{\tabcolsep}{2pt}
 \begin{tabular}{@{}lrrrrrrrr@{}}
 \toprule
-Arm & \shortstack[r]{Not\\answered} & \shortstack[r]{No JSON\\text} & \shortstack[r]{Cut after\\verdict} & \shortstack[r]{Cut\\before} & Complete & \shortstack[r]{Verdict\\readable} & \shortstack[r]{Equal\\to rule} \\
+Condition & \shortstack[r]{Not\\answered} & \shortstack[r]{No JSON\\text} & \shortstack[r]{Cut after\\verdict} & \shortstack[r]{Cut\\before} & Complete & \shortstack[r]{Verdict\\readable} & \shortstack[r]{Equal\\to rule} \\
 \midrule
 Bridge & 131 & 114 & 17 & 0 & 0 & 17 & 15 \\
 Complete & 485 & 421 & 62 & 2 & 0 & 62 & 62 \\
@@ -140,7 +140,7 @@ All conditions & 1{,}032 & 884 & 144 & 3 & 1 & 145 & 143 \\
 \toprule
 & & & & \multicolumn{5}{c}{Agreement with the rule} & \multicolumn{2}{c}{Bounds of the rate} \\
 \cmidrule(lr){5-9}\cmidrule(lr){10-11}
-Arm & Period & Windows & Unans. & Answ. & \shortstack[r]{Not\\det.} & Errors & Read. & \shortstack[r]{Read.,\\errors} & \shortstack[r]{As\\reported} & \shortstack[r]{With\\readable} \\
+Condition & Period & Windows & Unans. & Answ. & \shortstack[r]{Not\\det.} & Errors & Read. & \shortstack[r]{Read.,\\errors} & \shortstack[r]{As\\reported} & \shortstack[r]{With\\readable} \\
 \midrule
 Complete & all & 4{,}691 & 485 & 98.7 & 98.7 & 88.5 & 98.7 & 89.8 & 13.8--24.2 & 13.8--22.9 \\
 Complete & 2024--2025 & 502 & 103 & 96.0 & 96.2 & 76.3 & 96.1 & 78.5 & 14.5--35.1 & 14.5--32.9 \\
