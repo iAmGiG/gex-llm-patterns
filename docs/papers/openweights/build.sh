@@ -91,7 +91,7 @@ STALE=""
 for pair in "tab:s:oss=S1" "tab:s:llama=S2" "tab:s:qwen=S3" "tab:s:unans=S4" "tab:s:agree=S5" "tab:s:bands=S6" "tab:s:contested=S7"; do
   [ "$(number_of "$SUPPLEMENT.aux" "${pair%%=*}")" = "${pair##*=}" ] || STALE="$STALE ${pair%%=*}(is $(number_of "$SUPPLEMENT.aux" "${pair%%=*}"), the article says ${pair##*=})"
 done
-for pair in "tab:results=2" "sec:methods=3"; do
+for pair in "tab:results=2" "sec:methods=3" "sec:results:llama=4.3"; do
   [ "$(number_of "$MAIN.aux" "${pair%%=*}")" = "${pair##*=}" ] || STALE="$STALE ${pair%%=*}(is $(number_of "$MAIN.aux" "${pair%%=*}"), the supplement says ${pair##*=})"
 done
 RERUN=$(count 'Rerun to get|Label\(s\) may have changed' "$MAIN.log")

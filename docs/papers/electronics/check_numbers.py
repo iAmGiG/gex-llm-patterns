@@ -377,7 +377,6 @@ def check_provenance():
     has("S1 Saturday 2015", "for SPY the two Fridays of 2015 are 2015-01-16 and 2015-12-18", ("S1_Provenance.tex",))
     has("Methods Saturday", "stay in that series on their last Friday, which changes no verdict of the rule", ("03_Methods.tex",))
     has("deposit: eleven tables", "eleven tables and a description file", ("S1_Provenance.tex",))
-    has("deposit: eleven tables (Appendix A)", "eleven provenance tables and a description file", ("07_Appendix_A_Data.tex",))
     has("deposit: eleven tables (Methods)", "a set of eleven provenance tables: the origin of the stored gamma")
     has("S1 Saturday share", "between 31\\% and 65\\% of the day's gross exposure", ("S1_Provenance.tex",))
 

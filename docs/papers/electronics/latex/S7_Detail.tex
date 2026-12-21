@@ -9,7 +9,7 @@ Figure~\ref{fig:window} shows one window under four conventions, Table~\ref{tab:
 \centering
 \resultfigure{\figWindow}
 % src: figures/output/fig02_convention_window.json (extra.window_end); windows.csv.gz (clf_positive_days, clf_sign_flips, clf_avg_magnitude, clf_regime_type for window_end 2024-03-15, symbol SPY); series parquet net_gex of 2024-03-15
-\caption{One SPY 30-day window under four conventions (the published inputs, the call-only series, the series without same-day expiries, the complete series), window ending 2024-03-15. Dashed lines mark the $\pm$\$5 billion magnitude threshold; the table under the bars gives the three criteria and the verdict for each convention. \textbf{Read this figure as:} the same 30 trading days receive different verdicts. The published inputs and the call-only series have 30 of 30 positive days, a mean $|\mathrm{GEX}|$ of \$23.56~billion, 0 sign flips, and are detected. The complete series has 23 positive days, 13 flips and a mean of \$6.66~billion, and the series without same-day expiries 26 positive days, 7 flips and \$3.87~billion; both are rejected as low conviction. On the last day the net GEX is $+$\$14.61~billion on the published inputs, $-$\$15.35~billion on the complete series and $-$\$4.51~billion without same-day expiries.}
+\caption{One SPY 30-day window under four conventions (the published inputs, the call-only series, the series without same-day expiries, the complete series), window ending 2024-03-15. Dashed lines mark the $\pm$\$5 billion magnitude threshold; the table under the bars gives the three criteria and the verdict for each convention. \textbf{Read this figure as:} the same 30 trading days receive different verdicts: the published inputs and the call-only series keep one sign, have a mean $|\mathrm{GEX}|$ of \$23.56~billion and are detected, while the complete series (mean \$6.66~billion) and the series without same-day expiries (\$3.87~billion) change sign often and are rejected as low conviction. On the last day the published inputs are positive and the two complete series negative.}
 \label{fig:window}
 \end{figure}
 
@@ -76,7 +76,7 @@ No same-day & entirely in 2026 & 165 & 41 (24.8) & 41 (24.8) & 100.0 \\
 \begin{figure}[H]
 \centering
 \resultfigure{\figPost}
-\caption{Post-publication period (windows ending in 2026 up to 2026-10-09): per-window classifier and gpt-6-luna labels for SPY under the complete series; the windows that still contain days of 2025 are set apart. \textbf{Read this figure as:} the 30-day mean $|\mathrm{GEX}|$ of the complete series (a) stays above \$5 billion in every window (lowest value \$6.13~billion), whereas that of the series without same-day expiries is below it in 85 of 194 windows. The rule labels 22 windows of the complete series and 41 windows of the series without same-day expiries as persistent (red in b), and gpt-6-luna differs from the rule in 0 of the 194 windows of the complete series and in 0 of the 194 windows of the series without same-day expiries.}
+\caption{Post-publication period (windows ending in 2026 up to 2026-10-09): per-window classifier and gpt-6-luna labels for SPY under the complete series; the windows that still contain days of 2025 are set apart. \textbf{Read this figure as:} the 30-day mean $|\mathrm{GEX}|$ of the complete series (a) stays above \$5 billion in every window (lowest value \$6.13~billion), whereas that of the series without same-day expiries often falls below it; the rule labels more windows of the series without same-day expiries as persistent (red in b), and gpt-6-luna follows the rule in every window of both series.}
 \label{fig:post}
 \end{figure}
 
@@ -84,14 +84,14 @@ No same-day & entirely in 2026 & 165 & 41 (24.8) & 41 (24.8) & 100.0 \\
 \begin{figure}[H]
 \centering
 \resultfigure{\figThresholds}
-\caption{Sensitivity of the 2024--2025 detection rate to the persistence, magnitude and flip thresholds (45 threshold sets: persistence 60, 65, 70, 75 and 80\%, magnitude \$3, \$5 and \$7~billion, flip limit 3, 5 and 7; one panel per magnitude and flip limit, persistence on the horizontal axis) for the published inputs and the complete series; the panel with the heavy frame holds the published thresholds. \textbf{Read this figure as:} the curve of the published inputs is flat at 100.0\% in all nine panels, and the curve of the complete series stays low and moves with the flip limit: it is highest, up to 29.3\%, with a limit of seven flips and lowest, 4.0\%, with three. At the published thresholds the complete series gives 12.0\%.}
+\caption{Sensitivity of the 2024--2025 detection rate to the persistence, magnitude and flip thresholds (45 threshold sets: persistence 60, 65, 70, 75 and 80\%, magnitude \$3, \$5 and \$7~billion, flip limit 3, 5 and 7; one panel per magnitude and flip limit, persistence on the horizontal axis) for the published inputs and the complete series; the panel with the heavy frame holds the published thresholds. \textbf{Read this figure as:} the curve of the published inputs is flat at 100\% in all nine panels, and the curve of the complete series stays low and moves with the flip limit: it is highest with a limit of seven flips and lowest with three.}
 \label{fig:thresholds}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \resultfigure{\figDeep}
-\caption{Pre-0DTE baseline, SPY, 2008--2019, with the 2008--2009 financial crisis and the 2018 volatility episode marked. (a) Detection rate by year of the classifier (lines) and gpt-6-luna (markers). (b) Gap between the complete series and the series without same-day expiries. (c) Share of $|\mathrm{GEX}|$ carried by same-day expiries. \textbf{Read this figure as:} all three series stay at zero until 2013, when no 30-day mean reaches the \$5 billion criterion, and diverge as the same-day share in panel (c) rises, with the largest gap of 12.7 percentage points in 2017. The markers of gpt-6-luna lie close to the lines of the rule in every year. The whiskers are on the first series only; they are Wilson intervals that treat the overlapping windows as independent and are optimistic.}
+\caption{Pre-0DTE baseline, SPY, 2008--2019, with the 2008--2009 financial crisis and the 2018 volatility episode marked. (a) Detection rate by year of the classifier (lines) and gpt-6-luna (markers). (b) Gap between the complete series and the series without same-day expiries. (c) Share of $|\mathrm{GEX}|$ carried by same-day expiries. \textbf{Read this figure as:} all three series stay at zero until 2013, when no 30-day mean reaches the \$5 billion criterion, and diverge as the same-day share in panel (c) rises. The markers of gpt-6-luna lie close to the lines of the rule in every year. The whiskers are on the first series only; they are Wilson intervals that treat the overlapping windows as independent and are optimistic.}
 \label{fig:deep}
 \end{figure}
 
