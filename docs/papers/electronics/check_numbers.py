@@ -375,9 +375,9 @@ def check_provenance():
     has("S1 Saturday detections", "The rule detects 21 of them, all ending in 2014", ("S1_Series_SQL.tex",))
     has("S1 Saturday rule again", "the verdict is the same on all 2{,}739 windows", ("S1_Series_SQL.tex",))
     has("S1 Saturday 2015", "for SPY the two Fridays of 2015 are 2015-01-16 and 2015-12-18", ("S1_Series_SQL.tex",))
-    has("Methods Saturday", "stay in it on their last Friday, which changes no verdict of the rule", ("03_Methods.tex",))
+    has("Methods Saturday", "stay in that series on their last Friday, which changes no verdict of the rule", ("03_Methods.tex",))
     has("deposit: eleven tables", "eleven tables and a description file", ("07_Appendix_A_Data.tex", "S1_Series_SQL.tex"))
-    has("deposit: eleven tables (Methods)", "folder of eleven tables: the origin of the stored gamma")
+    has("deposit: eleven tables (Methods)", "a set of eleven provenance tables: the origin of the stored gamma")
     has("S1 Saturday share", "between 31\\% and 65\\% of the day's gross exposure", ("S1_Series_SQL.tex",))
 
     # --- intraday open interest (Discussion, S4): intraday_oi_gamma.csv
@@ -400,7 +400,7 @@ def check_provenance():
     check("series vs database: hashes equal on every row (hashes_equal)", bool(v.hashes_equal.all()), True)
     nf = v[(v.series_key == "new_full") & (v.live_source == "gex.options_daily_summary")].set_index("symbol")
     check("series vs database: days compared for new_full (SPY, QQQ, IWM)", tuple(int(nf.days_compared[k]) for k in ("SPY", "QQQ", "IWM")), (4720, 3907, 4720))
-    has("Methods series vs database", "(for \\ident{new_full}, 4{,}720 days of SPY, 3{,}907 of QQQ and 4{,}720 of IWM)", ("03_Methods.tex",))
+    has("Methods series vs database", "(for the complete series, 4{,}720 days of SPY, 3{,}907 of QQQ and 4{,}720 of IWM)", ("03_Methods.tex",))
     has("S1 series vs database", "for \\ident{new_full} these are 4{,}720 days of SPY, 3{,}907 of QQQ and 4{,}720 of IWM", ("S1_Series_SQL.tex",))
 
     # --- recomputation from the extract (S1): series_from_extract.csv, extract_verification.csv, extract_manifest.csv
