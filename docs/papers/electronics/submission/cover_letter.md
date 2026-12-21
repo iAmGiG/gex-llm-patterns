@@ -15,7 +15,7 @@ Issue held jointly with EAAAI 2026 and AIAI 2026, following the invitation to ex
 Market Regimes Through Temporal Obfuscation" (AIAI 2026, IFIP AICT, Springer, pp. 127-140,
 doi:10.1007/978-3-032-30801-6_10). That paper and our IEEE BigData 2025 workshop paper are combined in a separate journal
 article, "Temporal Obfuscation Testing for LLM Structural Reasoning: From Single-Day Dealer Constraints to Persistent
-Market Regimes" (*JRFM* 2026, 19(6), 382, doi:10.3390/jrfm19060382). All three are cited (Section 1.3). The present
+Market Regimes" (*JRFM* 2026, 19(6), 382, doi:10.3390/jrfm19060382). All three are cited (Section 1). The present
 article reuses only the regime criteria and the prompt of the conference paper, restated in Section 3.1 and
 Section S6 of the Supplementary Materials. Its experiments, results, figures and tables are new. Relative to all three publications it adds:
 
@@ -44,7 +44,7 @@ carried only the call leg of the options chain: an upstream database load had dr
 this in Sections 3.3 and 4.1 and reports the re-run on the complete data. On the published inputs the deterministic rule
 detects 501 of 501 windows of 2024-2025 (100.0%); on the complete series it detects 60 of 502 (12.0%), and gpt-6-luna
 63 of 502 (12.5%). The conference paper and the *JRFM* article, also published by MDPI, report the earlier rates.
-The article therefore says plainly, in Section 1.1 ("Relation to the Published Results") and in one sentence of the
+The article therefore says plainly, in Section 1 (the paragraph on the published results) and in one sentence of the
 abstract, which published results it supersedes: the 100% detection rates for 2024 and 2025 and the rise after 2023
 (AIAI Table 3, JRFM Table 5), the magnitude-growth statement, and the 2021-2023 rates, because 39 earlier days before
 2023-09-29 are also call-only (they lie in 332 of 911 published windows; replacing them changes 46 verdicts of the
