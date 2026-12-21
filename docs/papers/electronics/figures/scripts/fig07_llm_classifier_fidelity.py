@@ -40,6 +40,9 @@ TABLE_KINDS: Sequence[str] = ("detections", "windows")
 SYMBOL = "SPY"
 YEAR_ARMS = (figllm.PUBLISHED_ARM, "bridge_jan", "full_spy", "ex0dte_spy", "bridge_old")  # drawn in panels (a) and (b)
 CROSS_ARMS = ("full_qqq", "ex0dte_qqq", "full_iwm", "ex0dte_iwm")
+# printed in the footnote in words (issue #318: no identifiers in the figures)
+CROSS_LABELS = {"full_qqq": "complete QQQ", "ex0dte_qqq": "QQQ without same-day expiries", "full_iwm": "complete IWM",
+                "ex0dte_iwm": "IWM without same-day expiries"}
 ARM_MARKERS = {figllm.PUBLISHED_ARM: "o"}
 GROUP_COLORS = {"o4-mini": theme.PUBLISHED_COLOR, "luna": theme.LUNA_COLOR}
 GROUP_LABELS = {"o4-mini": "o4-mini answers", "luna": "gpt-6-luna answers"}
@@ -261,7 +264,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         limit = theme.usd_b(MAGNITUDE_AXIS_TOLERANCES * MAGNITUDE_TOL_BN)
         footnote += f" In (d), {beyond:,} errors beyond \u00b1{limit} sit on the frame as triangles."
     if cross:
-        footnote += " Accuracy on QQQ and IWM: " + ", ".join(f"{arm} {value:.1f}%" for arm, value in cross.items()) + "."
+        footnote += " Accuracy on QQQ and IWM: " + ", ".join(f"{CROSS_LABELS[arm]} {value:.1f}%" for arm, value in cross.items()) + "."
     if theme.PARTIAL_YEAR in years:
         footnote += " " + theme.PARTIAL_YEAR_NOTE
     theme.footnote(fig, footnote)

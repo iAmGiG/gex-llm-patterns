@@ -1,14 +1,12 @@
 {
   "argv": [
-    "fig07_llm_classifier_fidelity.py",
-    "--tables-dir",
-    "data/backups/gex_llm/tables"
+    "fig07_llm_classifier_fidelity.py"
   ],
   "code": [
     {
-      "git": "clean",
+      "git": "modified",
       "path": "docs/papers/electronics/figures/scripts/fig07_llm_classifier_fidelity.py",
-      "sha256": "94cf8cf5b68da98ccc77dc4da4addb3498b75b72e09842b06f4c5ab09ad78e3e"
+      "sha256": "875e80d29cda823d95b9f5895a268d4b1b535378435f3f00bce1b4f0a1b7b9f0"
     },
     {
       "git": "clean",
@@ -21,12 +19,12 @@
       "sha256": "3825ef3f7414230b9dc15057a9df9e2a293053b7d5766c4c72d2a60c4fe60888"
     },
     {
-      "git": "modified",
+      "git": "clean",
       "path": "docs/papers/electronics/figures/scripts/theme.py",
       "sha256": "e6c7b1e5baf8c2ceddae9728d191758517ffef6cd854369ac13c055432458f00"
     },
     {
-      "git": "modified",
+      "git": "clean",
       "path": "scripts/validation/electronics/common.py",
       "sha256": "a6da849b13555d85500958e5192d2e904e6ce239c3ac7ae77257f06ac01a901f"
     }
@@ -374,24 +372,24 @@
     ]
   },
   "figure": "fig07_llm_classifier_fidelity",
-  "generated_utc": "2026-11-25T02:12:39+00:00",
+  "generated_utc": "2026-12-21T15:39:54+00:00",
   "git_dirty": true,
   "git_dirty_tracked": true,
-  "git_sha": "f23906cc37dd608ef783d8544b2de4267a00b7be",
+  "git_sha": "f3068628a34b0e19c69a6c0649f5f0b6564bdeaa",
   "outputs": {
     "pdf": {
-      "bytes": 112841,
+      "bytes": 112566,
       "path": "docs/papers/electronics/figures/output/fig07_llm_classifier_fidelity.pdf",
-      "sha256": "bb01e5cf247ef462f1d6bfc94df2a7499353df0846da1988cd5ca5751765cf68"
+      "sha256": "52c58c744ad1373ea2022a3681c01ea7536e3c9d368078822870e9bbc3bba943"
     },
     "png": {
-      "bytes": 630682,
+      "bytes": 642940,
       "path": "docs/papers/electronics/figures/output/fig07_llm_classifier_fidelity.png",
       "pixels": [
         1842,
         1845
       ],
-      "sha256": "18f52b76dfd5e931e19b4c3df4b774a093c68132e5cdccb3c559b34aeedb5c25"
+      "sha256": "ed31b6a9700388d9a3f6c624a09f8714c4332257ce78f4911f4305ecaed06e31"
     }
   },
   "results": {
@@ -473,16 +471,6 @@
     "docs/papers/electronics/results/report.yaml": 15
   },
   "sources": [
-    {
-      "bytes": 175804,
-      "path": "docs/papers/electronics/results/detection_by_year.csv",
-      "sha256": "3f06008bfec114d98fc679a22f6c6711ef27730e4647c015468a78d1b19319d0"
-    },
-    {
-      "bytes": 411480,
-      "path": "docs/papers/electronics/results/report.yaml",
-      "sha256": "1aa77c7ce3af42a8761d2938ea99609d3dfaf4ace618f401570a1d22fc15e11c"
-    },
     {
       "bytes": 618398,
       "path": "data/backups/gex_llm/tables/detections/bridge_jan_gpt-6-luna_batch_20261029T203742Z_c0.parquet",
@@ -767,14 +755,24 @@
       "bytes": 54705,
       "path": "data/backups/gex_llm/tables/windows/p4_2020_dated_SPY.parquet",
       "sha256": "fdc1675081f04e4d64d48f5477ae03ee60738472c44a1e17fd66757ba3780e22"
+    },
+    {
+      "bytes": 175804,
+      "path": "docs/papers/electronics/results/detection_by_year.csv",
+      "sha256": "3f06008bfec114d98fc679a22f6c6711ef27730e4647c015468a78d1b19319d0"
+    },
+    {
+      "bytes": 411480,
+      "path": "docs/papers/electronics/results/report.yaml",
+      "sha256": "1aa77c7ce3af42a8761d2938ea99609d3dfaf4ace618f401570a1d22fc15e11c"
     }
   ],
   "versions": {
     "matplotlib": "3.10.8",
-    "numpy": "2.4.6",
-    "pandas": "2.3.3",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
     "pillow": "12.1.0",
-    "pyarrow": "23.0.0",
+    "pyarrow": "26.0.1",
     "python": "3.12.12",
     "pyyaml": "6.0.3"
   }
