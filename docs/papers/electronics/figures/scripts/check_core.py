@@ -301,7 +301,7 @@ def check_figdata(results: Path, tables: Path, work: Path) -> pd.DataFrame:
             ok_l &= abs(lo * 100 - r.ci_lo_pct) < 1e-4 and abs(hi * 100 - r.ci_hi_pct) < 1e-4
     check("classifier rows: rate and interval = CSV percent / 100 = an independent Wilson interval on n", bool(ok_c))
     check("llm rows: rate and interval = CSV percent / 100, Wilson on the parsed answers, n_windows, arm_role", bool(ok_l))
-    fractions = detection[["clf_rate", "clf_ci_lo", "clf_ci_hi", "llm_rate", "llm_ci_lo", "llm_ci_hi"]].stack()
+    fractions = detection[["clf_rate", "clf_ci_lo", "clf_ci_hi", "llm_rate", "llm_ci_lo", "llm_ci_hi"]].stack().dropna()  # pandas 3 keeps empty cells in stack()
     check("all rates are fractions in [0, 1]", fractions.between(0, 1).all())
     check("the CSV was recorded once with its row count", list(inputs.rows.values()) == [len(raw)], str(inputs.rows))
     check("every arm of the file has a colour and a label in theme.py", all(theme.arm_color(a) and theme.arm_label(a) for a in llm["arm"].unique() if not str(a).startswith("pilot")),

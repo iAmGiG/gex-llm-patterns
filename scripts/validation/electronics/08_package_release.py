@@ -351,6 +351,9 @@ MEMBER = {"series": "series/series.parquet", "windows": "windows/windows.parquet
 
 
 PROVENANCE = {"generated_at", "git_sha", "results_dir", "source", "inputs_fingerprint", "parquet_root"}
+# the package versions of the regenerating environment: a difference is reported as a note, not a failure, because the check asks
+# whether the zip regenerates the same results, and every result file is still compared byte for byte
+ENVIRONMENT = "environment"
 
 
 def strip_provenance(node):
@@ -399,6 +402,9 @@ def check_zip(target: Path) -> int:
                 bad.append(f"{ref.name}: not produced")
             elif ref.name == "report.yaml":
                 a, b = (strip_provenance(yaml.safe_load(p.read_text())) for p in (ref, new))
+                env_a, env_b = a.pop(ENVIRONMENT, None), b.pop(ENVIRONMENT, None)
+                for where in differences(env_a or {}, env_b or {}):
+                    print(f"  note: report.yaml: /{ENVIRONMENT}{where} differs (package version of this environment)")
                 bad.extend(f"report.yaml: {where} differs" for where in differences(a, b))
             elif ref.read_bytes() != new.read_bytes():
                 bad.append(f"{ref.name}: differs")

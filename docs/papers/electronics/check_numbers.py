@@ -613,7 +613,7 @@ def check_prose():
     check("E13 pre-break days (n_days)", pick(dm, candidate="complete_net", part="before the break").n_days, 940)
     ly = rd("stored_e13_lineage_by_year.csv")
     for yr in (2024, 2025):
-        x = pick(ly, comparison="published vs call_only", year=str(yr)) if ly.year.dtype == object else pick(ly, comparison="published vs call_only", year=yr)
+        x = pick(ly.assign(year=ly.year.astype(str)), comparison="published vs call_only", year=str(yr))  # the year column mixes years and labels; compare as text (pandas 2 object, pandas 3 str)
         check(f"E13 published equals call-only in {yr} (stored_e13_lineage_by_year.csv comparison=published vs call_only year={yr} different)", x.different, 0)
 
     # --- direction of the departures (Section 4.6): llm_departures.csv, model=gpt-6-luna
