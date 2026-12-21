@@ -4,7 +4,7 @@
 \section{Further Analyses of the Stored Data}
 \label{sup:stored}
 
-This section reports analyses of the stored series, windows and answers that were added after the model runs, on 2026-11-24 (the paragraph "Order of the Analyses" at the end of Section~3.8 of the article gives the order). They call no model. Unless stated otherwise the rule is the one of Section~3.1 of the article, the sample is SPY on the complete series (\ident{new_full}), and the intervals are 95\% percentile intervals of a moving-block bootstrap with blocks of 60 consecutive windows (5{,}000 draws, seed 261), the interval that the article reports as primary. All values come from the files \path{stored_*.csv} of \path{docs/papers/electronics/results/}; \path{stored_analyses.yaml} lists the files, the columns and the parameters.
+This section reports analyses of the stored series, windows and answers that were added after the model runs, on 2026-11-24 (the paragraph "Order of the Analyses" at the end of Section~3.8 of the article gives the order). They call no model. Unless stated otherwise the rule is the one of Section~3.1 of the article, the sample is SPY on the complete series, and the intervals are 95\% percentile intervals of a moving-block bootstrap with blocks of 60 consecutive windows (5{,}000 draws, seed 261), the interval that the article reports as primary. All values come from the result files of the repository, which also record the columns and the parameters.
 
 \subsection{Single-Criterion Comparators and Contested Windows}
 \label{sup:stored:e1}
@@ -14,7 +14,7 @@ Table~\ref{tab:stored:comparators} compares gpt-6-luna with predictors that use 
 
 \begin{table}[H]
 \centering
-\caption{Agreement with the rule (percent of windows), SPY, \ident{new_full}: gpt-6-luna (arm \ident{full_spy}, first pass, with a 95\% moving-block interval) and predictors that use fewer criteria than the rule: always not detected, sign flips at most five (flips only), and magnitude at least \$5 billion together with flips at most five. Windows are grouped by the year of their end; the 194 windows that end in 2026 are in the last row only.}
+\caption{Agreement with the rule (percent of windows), SPY, the complete series: gpt-6-luna (complete SPY condition, first pass, with a 95\% moving-block interval) and predictors that use fewer criteria than the rule: always not detected, sign flips at most five (flips only), and magnitude at least \$5 billion together with flips at most five. Windows are grouped by the year of their end; the 194 windows that end in 2026 are in the last row only.}
 \label{tab:stored:comparators}
 \footnotesize
 \begin{tabular}{@{}lrrrrr@{}}
@@ -85,7 +85,7 @@ The 60 detections of the rule in 2024 and 2025 form 7 episodes of consecutive wi
 
 \begin{table}[H]
 \centering
-\caption{Detections in the 502 windows that end in 2024 and 2025 (SPY, \ident{new_full}), their episodes of consecutive windows, and the effective sample size by three estimators (autocorrelation of the detection flags; batch means with batches of 30 windows; batch means with batches of the square root of the number of windows).}
+\caption{Detections in the 502 windows that end in 2024 and 2025 (SPY, the complete series), their episodes of consecutive windows, and the effective sample size by three estimators (autocorrelation of the detection flags; batch means with batches of 30 windows; batch means with batches of the square root of the number of windows).}
 \label{tab:stored:ess}
 \footnotesize
 \begin{tabular}{@{}lrrrrrr@{}}
@@ -100,7 +100,7 @@ gpt-6-luna & 63 & 11 & 5.7 & 33.7 & 31.1 & 44.5 \\
 
 \begin{table}[H]
 \centering
-\caption{95\% intervals (percent) for the detection rate of 2024 and 2025 (SPY, \ident{new_full}; 12.0\% for the rule, 12.5\% for gpt-6-luna) by method. Block lengths are in windows. The block methods use 5{,}000 draws (seed 261); the calendar-quarter bootstrap has 8 blocks.}
+\caption{95\% intervals (percent) for the detection rate of 2024 and 2025 (SPY, the complete series; 12.0\% for the rule, 12.5\% for gpt-6-luna) by method. Block lengths are in windows. The block methods use 5{,}000 draws (seed 261); the calendar-quarter bootstrap has 8 blocks.}
 \label{tab:stored:intervals}
 \footnotesize
 \begin{tabular}{@{}lrr@{}}
@@ -128,7 +128,7 @@ Table~\ref{tab:stored:shift} gives the 2024--2025 rate minus the rate of a basel
 
 \begin{table}[H]
 \centering
-\caption{Shift in the detection rate of the rule, 2024--2025 minus a baseline period (points), SPY, \ident{new_full}, threshold \$5 billion: window set (all windows, or the windows shared with the published inputs), baseline, its number of windows, the two rates (percent), the shift with its 95\% moving-block interval (60-window blocks), and whether the upper limit lies below the margin of 5 points. The 2024--2025 sample has 502 windows (501 in the shared set).}
+\caption{Shift in the detection rate of the rule, 2024--2025 minus a baseline period (points), SPY, the complete series, threshold \$5 billion: window set (all windows, or the windows shared with the published inputs), baseline, its number of windows, the two rates (percent), the shift with its 95\% moving-block interval (60-window blocks), and whether the upper limit lies below the margin of 5 points. The 2024--2025 sample has 502 windows (501 in the shared set).}
 \label{tab:stored:shift}
 \footnotesize
 \setlength{\tabcolsep}{3pt}
@@ -255,4 +255,4 @@ Hybrid (published, then call-only) & start on or after it & 536 & 536 & 0 \\
 \label{sup:stored:drift}
 
 % src: drift_summary.csv base_arm=full_spy repeat_index=2 (n_windows_compared 300, n_same 294, pct_same 98.0, kappa 0.960, n_changed 6, n_detect_to_not 1, n_not_to_detect 5, n_toward_rule 3, n_away_from_rule 3, original_ and repeat_agree_with_rule_pct 99.0, original_rate_pct 49.0, repeat_rate_pct 50.3, original_answer_first 2026-10-29, original_answer_last 2026-11-03, repeat_answer_first 2026-11-24, same_job_n_windows 235, same_job_pct_same 99.1); bridge_agreement.csv comparison=test_retest other_arm=full_spy#rep2 and full_spy#rep1 (n_pairs, agree_pct, agree_boot_lo_pct, agree_boot_hi_pct, kappa_boot_lo, kappa_boot_hi, p_mcnemar_exact 0.219); drift_summary.csv base_arm=bridge_jan repeat_index=2 (n_windows_compared 200, n_same 198, pct_same 99.0, kappa 0.980, n_changed 2, n_detect_to_not 0, n_not_to_detect 2, n_toward_rule 1, n_away_from_rule 1, original_ and repeat_agree_with_rule_pct 99.5, original_answer_first and _last 2026-10-30, n_windows_in_both_repeats 200, same_job_pct_same_on_those 99.5); bridge_agreement.csv other_arm=bridge_jan#rep2 (agree_boot_lo_pct 97.4, agree_boot_hi_pct 100.0, kappa_boot_lo 0.946, kappa_boot_hi 1.000); drift_runs.csv (both jobs status ingested); cost_ledger.yaml totals.counted.n_requests 36{,}333
-The hosted alias has no dated snapshot, so we asked 300 windows of the complete series (\ident{full_spy}) again on 2026-11-24. The sample is balanced on the verdict of the rule (the detection rate is 49.0\% in the first pass and 50.3\% in the repeat, so it gives no population rate), and the first answers are 21 to 26 days older (2026-10-29 to 2026-11-03). The two passes give the same verdict in 294 windows (98.0\%; kappa 0.960, calendar-quarter bootstrap interval 0.927--0.987; the interval of the agreement is 96.4--99.3\%). Six windows changed, 1 from detected to not detected and 5 the other way; 3 moved toward the rule and 3 away from it, and both passes agree with the rule on 99.0\% of the windows. The same-job repeat of the arm, run within hours of the first pass, changed 2 of 235 windows (99.1\% the same). The two samples differ, and we do not compare the two figures further. A second sample, 200 windows of the published inputs (\ident{bridge_jan}), balanced in the same way and first answered on 2026-10-30, was asked again on the same day. Its two passes give the same verdict in 198 windows (99.0\%; kappa 0.980, interval 0.946--1.000; the interval of the agreement is 97.4--100.0\%). Both changed windows went from not detected to detected, 1 toward the rule and 1 away from it, and both passes agree with the rule on 99.5\% of the windows. On these 200 windows the same-job repeat of the arm changed 1 window (99.5\% the same). Over the two samples 8 of 500 windows changed, 4 toward the rule and 4 away. Samples of this size cannot show a small drift. All 36{,}333 requests of the study are answered and stored.
+The hosted alias has no dated snapshot, so we asked 300 windows of the complete series (the complete SPY condition) again on 2026-11-24. The sample is balanced on the verdict of the rule (the detection rate is 49.0\% in the first pass and 50.3\% in the repeat, so it gives no population rate), and the first answers are 21 to 26 days older (2026-10-29 to 2026-11-03). The two passes give the same verdict in 294 windows (98.0\%; kappa 0.960, calendar-quarter bootstrap interval 0.927--0.987; the interval of the agreement is 96.4--99.3\%). Six windows changed, 1 from detected to not detected and 5 the other way; 3 moved toward the rule and 3 away from it, and both passes agree with the rule on 99.0\% of the windows. The same-job repeat of the condition, run within hours of the first pass, changed 2 of 235 windows (99.1\% the same). The two samples differ, and we do not compare the two figures further. A second sample, 200 windows of the published inputs (the bridge condition), balanced in the same way and first answered on 2026-10-30, was asked again on the same day. Its two passes give the same verdict in 198 windows (99.0\%; kappa 0.980, interval 0.946--1.000; the interval of the agreement is 97.4--100.0\%). Both changed windows went from not detected to detected, 1 toward the rule and 1 away from it, and both passes agree with the rule on 99.5\% of the windows. On these 200 windows the same-job repeat of the condition changed 1 window (99.5\% the same). Over the two samples 8 of 500 windows changed, 4 toward the rule and 4 away. Samples of this size cannot show a small drift. All 36{,}333 requests of the study are answered and stored.
