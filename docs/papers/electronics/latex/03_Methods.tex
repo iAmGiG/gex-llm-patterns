@@ -110,7 +110,7 @@ A pilot of 40 windows, balanced on the label of the rule (20 detected, 20 not) a
 The 34{,}784 gpt-6-luna answers of the runs behind the results that are stored parsed (100.0\%), 0 needed the fallback parsers and 0 stopped at the token limit, so the retry at 8{,}000 tokens was never used. At batch prices of \$0.05 and \$0.25 per million input and output tokens, 1{,}000 requests cost an estimated \$0.28.
 
 % src: bridge_agreement.yaml gate (kappa, n_pairs, threshold), bridge[0] (confusion counts, agree_pct), test_retest (ref_arm=bridge_jan)
-The bridge carries a gate, fixed before the run: Cohen's kappa (Section~\ref{sec:methods:statistics}) between the bridge condition and the 1{,}412 published o4-mini answers has to be at least about 0.6. The observed kappa is 0.99 (99.6\% agreement: 646 windows detected by both models, 5 by gpt-6-luna only, 0 by o4-mini only, 761 by neither), so the gate is passed. A full repeat of the bridge condition gives a kappa of 0.98 against the first pass (1{,}476 pairs), which sets the scale of the run-to-run noise.
+The bridge carries a gate, fixed before the run: Cohen's kappa (Section~\ref{sec:methods:statistics}) between the bridge condition and the 1{,}412 published o4-mini answers has to be at least about 0.6, and a full repeat of the bridge condition sets the scale of the run-to-run noise. Section~\ref{sec:results:bridge} reports both.
 
 \subsection{Experimental Conditions}
 \label{sec:methods:arms}
