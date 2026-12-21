@@ -252,6 +252,29 @@ ledger.
 | 2026-10-12 | equity options move from Alpha Vantage to Cboe delayed quotes, so every window ends on or before 2026-10-09 |
 | 2026-11-19 | last session of options, intraday and price data in the database (Cboe refuses the node from that evening; no replacement source); no effect on the windows of this study |
 
+### The condensed files (moved from Appendix A of the article, issue #318)
+
+The repository keeps the condensed tables in `data/backups/gex_llm/condensed/` (counts of the hosted and backfilled arms of Paper A as
+of 2026-11-10; the files also hold the answers and runs of Paper B):
+
+- `detections.csv.gz`: one row per stored model answer (36,706 for the arms behind Paper A's results and 500 for the two later-date
+  repeats of 2026-11-24), with the verdict, the reported metrics and the parse status, without the reasoning or the raw text. Key:
+  `arm`, `series_key`, `symbol`, `window_end`, `model`, `prompt_version`.
+- `windows.csv.gz`: 38,592 rows, one per 30-day window, with the labels, the sha256 of the input as sent and the verdict of the
+  deterministic rule, without the sequences.
+- `series_index.csv`: 16 rows, one per series and symbol, with the row count, the first and last date, the source table and the hash
+  of the builder.
+- `runs.csv.gz`: 46 rows for the arms behind Paper A's results and two for the later-date repeats, one per Batch job, pilot or
+  backfilled run (and further rows for the local runs of Paper B), with the batch and file identifiers, the sha256 of the input and
+  output files, the token counts and the cost.
+- `run_records.jsonl.gz`: the manifest and the batch record of every run folder (`manifest.json` and `batch_<k>.json`), one line per file.
+
+Every detection rate and agreement figure can be recomputed from the first two files (join on `series_key`, `symbol` and
+`window_end`); the other numbers are in `results/`. The per-run files (`tables/runs/`, `manifest.json`, `batch_<k>.json`), the raw
+request and answer files (`input_<k>.jsonl`, `output_<k>.jsonl`) and the full tables stay on the authors' machine. The full tables are
+also loaded into the schema `backups` of the authors' PostgreSQL database (`gex_llm_regime_series`, `_windows`, `_runs`,
+`_detections` and the view `gex_llm_regime_rates_summary`); the parquet files are the record and the database holds a copy.
+
 ## Related issues and documents
 
 - [#261](https://github.com/iAmGiG/gex-llm-patterns/issues/261): this extension (corrections to its first post are in

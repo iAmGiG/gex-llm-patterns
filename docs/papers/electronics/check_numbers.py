@@ -376,7 +376,8 @@ def check_provenance():
     has("S1 Saturday rule again", "the verdict is the same on all 2{,}739 windows", ("S1_Series_SQL.tex",))
     has("S1 Saturday 2015", "for SPY the two Fridays of 2015 are 2015-01-16 and 2015-12-18", ("S1_Series_SQL.tex",))
     has("Methods Saturday", "stay in that series on their last Friday, which changes no verdict of the rule", ("03_Methods.tex",))
-    has("deposit: eleven tables", "eleven tables and a description file", ("07_Appendix_A_Data.tex", "S1_Series_SQL.tex"))
+    has("deposit: eleven tables", "eleven tables and a description file", ("S1_Series_SQL.tex",))
+    has("deposit: eleven tables (Appendix A)", "eleven provenance tables and a description file", ("07_Appendix_A_Data.tex",))
     has("deposit: eleven tables (Methods)", "a set of eleven provenance tables: the origin of the stored gamma")
     has("S1 Saturday share", "between 31\\% and 65\\% of the day's gross exposure", ("S1_Series_SQL.tex",))
 
@@ -389,8 +390,8 @@ def check_provenance():
     check("intraday: gamma not equal (sum n_gamma_not_equal) and percent of n_gamma_both", (int(i.n_gamma_not_equal.sum()), round(100 * i.n_gamma_not_equal.sum() / i.n_gamma_both.sum(), 1)), (629281, 91.8))
     check("intraday: gamma differs by more than 1e-6 (sum n_gamma_differs_1e6) and percent", (int(i.n_gamma_differs_1e6.sum()), round(100 * i.n_gamma_differs_1e6.sum() / i.n_gamma_both.sum(), 1)), (383984, 56.0))
     check("intraday: median over days of the mean relative gamma difference, percent (mean_rel_gamma_diff)", round(100 * i.mean_rel_gamma_diff.median(), 1), 6.3)
-    has("Discussion intraday", "(0 of 685{,}324 contracts differ)", ("05_Discussion.tex",))
-    has("Discussion intraday gamma", "gamma, which differs for 91.8\\% of the contracts", ("05_Discussion.tex",))
+    has("S4 intraday pairs", "(685{,}324 pairs in all)", ("S4_Intraday.tex",))
+    has("S4 intraday gamma", "629{,}281 of the pairs (91.8\\%)", ("S4_Intraday.tex",))
     has("S4 intraday", "629{,}281 of the pairs (91.8\\%) and differs by more than a relative $10^{-6}$ for 383{,}984 (56.0\\%), and the daily mean of the relative difference has a median of 6.3\\%", ("S4_Intraday.tex",))
 
     # --- stored series against the database (Methods, S1): series_vs_db.csv
