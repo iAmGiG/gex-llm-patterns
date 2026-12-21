@@ -3,17 +3,17 @@
 \section{Per-Year Tables}
 \label{sup:tables}
 
-Tables~\ref{tab:app:series}--\ref{tab:complete} give the numbers behind the figures of Section~4 of the article for every year. The years are the calendar years of the window end, and rates are percentages of parsed windows. The Wilson intervals treat overlapping windows as independent and are optimistic; the Wilson interval of every rate is in \path{detection_by_year.csv} of the result files (Appendix~A of the article), whereas the quarter-block bootstrap intervals are in \path{stats.yaml} only for the periods 2008--2019, 2020--2023, 2024, 2025, 2024--2025, 2026 and all windows, and for the arms listed there, not for every single year of these tables.
+Tables~\ref{tab:app:series}--\ref{tab:complete} give the numbers behind the figures of Section~4 of the article for every year. The years are the calendar years of the window end, and rates are percentages of parsed windows. The Wilson intervals treat overlapping windows as independent and are optimistic; the result files (Appendix~A of the article) give the Wilson interval of every rate, whereas they give the quarter-block bootstrap intervals only for the periods 2008--2019, 2020--2023, 2024, 2025, 2024--2025, 2026 and all windows, and for the conditions listed there, not for every single year of these tables.
 
 \begin{table}[H]
 \centering
-\caption{Mean absolute daily GEX (USD billion) by series and year, SPY. Each mean is taken over the days that the series has in common with \ident{new_full}; the \ident{new_full} column and the day count use the days shared with \ident{new_ex0dte}. The means of the complete series in Section~4.1 of the article are taken over the days it shares with the published inputs, so they can differ slightly from the \ident{new_full} column (\$6.48 against \$6.46~billion in 2024). A dash marks a year outside the series.}
+\caption{Mean absolute daily GEX (USD billion) by series and year, SPY. Each mean is taken over the days that the series has in common with the complete series; the column of the complete series and the day count use the days shared with the series without same-day expiries. The means of the complete series in Section~4.1 of the article are taken over the days it shares with the published inputs, so they can differ slightly from that column (\$6.48 against \$6.46~billion in 2024). A dash marks a year outside the series.}
 % src: series_comparison.csv scope=year symbol=SPY; mean_abs_a_bn / mean_abs_b_bn and n_days of the pairs jan2026_phase4a_vs_new_full, call_only_vs_new_full, old_bs_vs_new_full, new_full_vs_new_ex0dte
 \label{tab:app:series}
 \footnotesize
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
-Year & Days & \ident{jan2026_phase4a} & \ident{call_only} & \ident{old_bs} & \ident{new_ex0dte} & \ident{new_full} \\
+Year & Days & Published inputs & Call-only & Black--Scholes & No same-day & Complete \\
 \midrule
 2008 & 253 & -- & -- & 1.39 & 1.59 & 1.60 \\
 2009 & 252 & -- & -- & 0.98 & 0.88 & 0.88 \\
@@ -40,13 +40,13 @@ Year & Days & \ident{jan2026_phase4a} & \ident{call_only} & \ident{old_bs} & \id
 
 \begin{table}[H]
 \centering
-\caption{Detection rate of the deterministic classifier by series and window-end year, SPY, in percent of windows. Windows are the windows of \ident{new_full} that end in the year, and each rate is taken over all windows of its own series that end in the year, so the denominators differ where the calendars do (the January and archive series lack the end dates 2023-07-12 and 2024-03-11). The first 2020 row uses all 252 windows of \ident{new_full} that end in 2020, 29 of which end before the first window of the published inputs (2020-02-13); the second 2020 row (matched windows) counts every series on the 223 windows that end from 2020-02-13 on. A dash marks a year without windows in the series.}
+\caption{Detection rate of the deterministic classifier by series and window-end year, SPY, in percent of windows. Windows are the windows of the complete series that end in the year, and each rate is taken over all windows of its own series that end in the year, so the denominators differ where the calendars do (the January and archive series lack the end dates 2023-07-12 and 2024-03-11). The first 2020 row uses all 252 windows of the complete series that end in 2020, 29 of which end before the first window of the published inputs (2020-02-13); the second 2020 row (matched windows) counts every series on the 223 windows that end from 2020-02-13 on. A dash marks a year without windows in the series.}
 % src: detection_by_year.csv label_source=classifier scope=year symbol=SPY, column n (windows of new_full) and rate_pct per series_key
 \label{tab:app:replay}
 \footnotesize
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
-Year & Windows & \ident{jan2026_phase4a} & \ident{call_only} & \ident{old_bs} & \ident{new_ex0dte} & \ident{new_full} \\
+Year & Windows & Published inputs & Call-only & Black--Scholes & No same-day & Complete \\
 \midrule
 2008 & 224 & -- & -- & 0.0 & 0.0 & 0.0 \\
 2009 & 252 & -- & -- & 0.0 & 0.0 & 0.0 \\
@@ -75,12 +75,12 @@ Year & Windows & \ident{jan2026_phase4a} & \ident{call_only} & \ident{old_bs} & 
 
 \begin{table}[H]
 \centering
-\caption{gpt-6-luna on the complete SPY series, by year of the window end: windows, detection rate in percent with its 95\% Wilson interval (overlapping windows treated as independent, hence optimistic) for \ident{full_spy} and \ident{ex0dte_spy}, and the agreement of the model verdict with the rule on the same windows (percent). The arms of QQQ and IWM are in Table~\ref{tab:s:llm}. * Windows ending in 2026 up to 2026-10-09.}
+\caption{gpt-6-luna on the complete SPY series, by year of the window end: windows, detection rate in percent with its 95\% Wilson interval (overlapping windows treated as independent, hence optimistic) for the complete SPY condition and the SPY condition without same-day expiries, and the agreement of the model verdict with the rule on the same windows (percent). The conditions of QQQ and IWM are in Table~\ref{tab:s:llm}. * Windows ending in 2026 up to 2026-10-09.}
 \label{tab:complete}
 \footnotesize
 \begin{tabular}{@{}lrrrrrrr@{}}
 \toprule
- & & \multicolumn{2}{c}{\ident{full_spy}} & \multicolumn{2}{c}{\ident{ex0dte_spy}} & \multicolumn{2}{c}{Agreement with rule} \\
+ & & \multicolumn{2}{c}{Complete, SPY} & \multicolumn{2}{c}{No same-day, SPY} & \multicolumn{2}{c}{Agreement with rule} \\
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
 Year & Windows & Rate & Wilson 95\% & Rate & Wilson 95\% & full & ex-0DTE \\
 \midrule

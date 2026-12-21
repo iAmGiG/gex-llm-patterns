@@ -2,12 +2,12 @@
 """Tie the numbers added for the stored-data analyses to docs/papers/electronics/results/ (read only).
 
 Covers: Supplement Section S9 (every table row is regenerated from the result files and must appear verbatim in
-latex/S9_Stored_Analyses.tex), the sentences of the article that state the 2024-2025 rate, the period shift, the intervals,
+latex/S8_Stored_Analyses.tex), the sentences of the article that state the 2024-2025 rate, the period shift, the intervals,
 the later-date repeat of the hosted model, the direction of its departures, the same-day-expiry ablation and the timeline,
 and the counts and the cost of the hosted runs.  It also covers the facts taken from provenance/ (the origin of the stored gamma, the
 open-interest vintage, the coverage by year, the Saturday expiries, the intraday open interest, the comparison of the stored series with
 the database and the recomputation from the extract): the two tables of Supplement S1 are regenerated from provenance/ and must appear
-verbatim in latex/S1_Series_SQL.tex.  It does not cover the rest of the manuscript.
+verbatim in latex/S1_Provenance.tex.  It does not cover the rest of the manuscript.
 
 Each check names the file, the row filter and the column it reads.  A mismatch is printed and the exit status is 1.
 
@@ -239,19 +239,19 @@ def prov_rows() -> dict[str, list[str]]:
 
 # ---------------------------------------------------------------- text checks
 def check_tex_rows():
-    tex = (TEX / "S9_Stored_Analyses.tex").read_text()
+    tex = (TEX / "S8_Stored_Analyses.tex").read_text()
     for table, lines in rows().items():
         for line in lines:
             global checked
             checked += 1
             if line not in tex:
-                failures.append(f"S9 table {table}: row not in S9_Stored_Analyses.tex: {line}")
-    tex1 = (TEX / "S1_Series_SQL.tex").read_text()
+                failures.append(f"S9 table {table}: row not in S8_Stored_Analyses.tex: {line}")
+    tex1 = (TEX / "S1_Provenance.tex").read_text()
     for table, lines in prov_rows().items():
         for line in lines:
             checked += 1
             if line not in tex1:
-                failures.append(f"S1 table {table}: row not in S1_Series_SQL.tex: {line}")
+                failures.append(f"S1 table {table}: row not in S1_Provenance.tex: {line}")
 
 
 def check_provenance():
@@ -284,11 +284,11 @@ def check_provenance():
         x = a[a.year.between(lo, hi)]
         check(f"zero gamma {k}: rows, all rows, percent (dimension=all n_gamma_zero, n_rows)", (int(x.n_gamma_zero.sum()), int(x.n_rows.sum()), round(100 * x.n_gamma_zero.sum() / x.n_rows.sum(), 1)), want[k])
     has("methods vendor rows", "all 59{,}280{,}272 rows of SPY, QQQ and IWM")
-    has("S1 vendor rows", "59{,}280{,}272 rows for the three symbols", ("S1_Series_SQL.tex",))
-    has("S1 per symbol", "SPY 27{,}368{,}719, QQQ 17{,}490{,}241 and IWM 14{,}421{,}312", ("S1_Series_SQL.tex",))
-    has("S1 2026 tags", "5{,}456{,}051 of the 5{,}587{,}769 rows of 2026", ("S1_Series_SQL.tex",))
-    has("S1 backfill tag", "\\ident{alpha_vantage_backfill} (102{,}830) and \\ident{av_t1_from_slot} (28{,}888", ("S1_Series_SQL.tex",))
-    has("S1 zero gamma 2008-2009", "40.2\\% of the rows of 2008 and 2009 (655{,}777 of 1{,}632{,}834), 10.4\\% of those of 2010 to 2019, 8.2\\% of those of 2020 to 2025 and 8.3\\% of those of 2026", ("S1_Series_SQL.tex",))
+    has("S1 vendor rows", "59{,}280{,}272 rows for the three symbols", ("S1_Provenance.tex",))
+    has("S1 per symbol", "SPY 27{,}368{,}719, QQQ 17{,}490{,}241 and IWM 14{,}421{,}312", ("S1_Provenance.tex",))
+    has("S1 2026 tags", "5{,}456{,}051 of the 5{,}587{,}769 rows of 2026", ("S1_Provenance.tex",))
+    has("S1 backfill tag", "a backfill tag (102{,}830) and the tag of the recovery of 2026-05-06 (28{,}888", ("S1_Provenance.tex",))
+    has("S1 zero gamma 2008-2009", "40.2\\% of the rows of 2008 and 2009 (655{,}777 of 1{,}632{,}834), 10.4\\% of those of 2010 to 2019, 8.2\\% of those of 2020 to 2025 and 8.3\\% of those of 2026", ("S1_Provenance.tex",))
 
     # --- Black-Scholes comparison (S1): gamma_bs_check.csv
     b = pv("gamma_bs_check.csv")
@@ -299,7 +299,7 @@ def check_provenance():
     check("BS check: percentiles at r=0 (p05_r0, p95_r0)", (round(al.p05_r0, 3), round(al.p95_r0, 3)), (0.868, 1.101))
     check("BS check: percentiles at r=5% (p05_r5, p95_r5)", (round(al.p05_r5, 3), round(al.p95_r5, 3)), (0.781, 1.103))
     check("BS check: days of the open-interest sample (level=day rows)", int((b.level == "day").sum()), 150)
-    has("S1 BS check", "Over 177{,}606 contracts the median ratio is 0.9996 at a rate of 0 and 1.0001 at a rate of 5\\%, and the 5th and 95th percentiles are 0.868 and 1.101 at a rate of 0 and 0.781 and 1.103 at a rate of 5\\%; 6{,}206", ("S1_Series_SQL.tex",))
+    has("S1 BS check", "Over 177{,}606 contracts the median ratio is 0.9996 at a rate of 0 and 1.0001 at a rate of 5\\%, and the 5th and 95th percentiles are 0.868 and 1.101 at a rate of 0 and 0.781 and 1.103 at a rate of 5\\%; 6{,}206", ("S1_Provenance.tex",))
 
     # --- open-interest vintage: oi_vintage.csv
     o = pv("oi_vintage.csv")
@@ -315,11 +315,11 @@ def check_provenance():
     check("OI vintage: the largest share of zero-volume contracts that changed among the other 74 pairs (percent, pair, counts)", (round(100 * top.sh, 1), top.date_t, int(top.vol_zero_changed), int(top.vol_zero_n)), (7.5, "2021-09-14", 414, 5488))
     check("OI vintage: other pairs (rows)", len(rest), 74)
     check("OI vintage: no contract with missing volume or open interest (sum vol_null_n, n_oi_null)", (int(o.vol_null_n.sum()), int(o.n_oi_null.sum())), (0, 0))
-    has("S1 OI vintage", "164{,}408 of 188{,}099 (87.4\\%)", ("S1_Series_SQL.tex",))
-    has("S1 OI vintage zero volume", "4{,}586 of 244{,}574 (1.9\\%)", ("S1_Series_SQL.tex",))
-    has("S1 OI vintage zero then traded", "1{,}046 of 38{,}581 (2.7\\%)", ("S1_Series_SQL.tex",))
-    has("S1 OI vintage deviating pair", "2{,}075 of 3{,}203", ("S1_Series_SQL.tex",))
-    has("S1 OI vintage other pairs", "No other pair exceeds 7.5\\%", ("S1_Series_SQL.tex",))
+    has("S1 OI vintage", "164{,}408 of 188{,}099 (87.4\\%)", ("S1_Provenance.tex",))
+    has("S1 OI vintage zero volume", "4{,}586 of 244{,}574 (1.9\\%)", ("S1_Provenance.tex",))
+    has("S1 OI vintage zero then traded", "1{,}046 of 38{,}581 (2.7\\%)", ("S1_Provenance.tex",))
+    has("S1 OI vintage deviating pair", "2{,}075 of 3{,}203", ("S1_Provenance.tex",))
+    has("S1 OI vintage other pairs", "No other pair exceeds 7.5\\%", ("S1_Provenance.tex",))
 
     # --- coverage (S1): coverage_by_year.csv
     c = pv("coverage_by_year.csv")
@@ -336,7 +336,7 @@ def check_provenance():
     check("coverage: days with a chain equal days in the daily table (days_in_chains minus days_in_summary, max abs)", int((c.days_in_chains - c.days_in_summary).abs().max()), 0)
     check("coverage: no summary day outside the NYSE calendar and no chain day without a summary row (the two list columns are empty)",
           (int(c.in_summary_not_nyse.notna().sum()), int(c.chain_days_not_in_summary.notna().sum())), (0, 0))
-    has("S1 coverage QQQ 2011", "QQQ also has no rows for the 55 trading days from 2011-01-03 to 2011-03-22", ("S1_Series_SQL.tex",))
+    has("S1 coverage QQQ 2011", "QQQ also has no rows for the 55 trading days from 2011-01-03 to 2011-03-22", ("S1_Provenance.tex",))
 
     # --- Saturday expiries (S1): saturday_expiry.csv, detection_by_year.csv, common.py ARMS
     sx = pv("saturday_expiry.csv")
@@ -371,15 +371,15 @@ def check_provenance():
           tuple(sw[sw.year == 2015][["fridays_with_saturday_expiry", "first_friday", "last_friday"]].iloc[0]), (2, "2015-01-16", "2015-12-18"))
     check("Saturday windows: Fridays per year equal saturday_expiry.csv for SPY",
           sw.set_index("year").fridays_with_saturday_expiry.astype(int).to_dict(), sx[sx.symbol == "SPY"].set_index("year").fridays_with_saturday_expiry.astype(int).to_dict())
-    has("S1 Saturday windows", "1{,}782 hold at least one such Friday: 1{,}761 of the 1{,}986 that end between 2008 and 2015 and 21 that end in 2016", ("S1_Series_SQL.tex",))
-    has("S1 Saturday detections", "The rule detects 21 of them, all ending in 2014", ("S1_Series_SQL.tex",))
-    has("S1 Saturday rule again", "the verdict is the same on all 2{,}739 windows", ("S1_Series_SQL.tex",))
-    has("S1 Saturday 2015", "for SPY the two Fridays of 2015 are 2015-01-16 and 2015-12-18", ("S1_Series_SQL.tex",))
+    has("S1 Saturday windows", "1{,}782 hold at least one such Friday: 1{,}761 of the 1{,}986 that end between 2008 and 2015 and 21 that end in 2016", ("S1_Provenance.tex",))
+    has("S1 Saturday detections", "The rule detects 21 of them, all ending in 2014", ("S1_Provenance.tex",))
+    has("S1 Saturday rule again", "the verdict is the same on all 2{,}739 windows", ("S1_Provenance.tex",))
+    has("S1 Saturday 2015", "for SPY the two Fridays of 2015 are 2015-01-16 and 2015-12-18", ("S1_Provenance.tex",))
     has("Methods Saturday", "stay in that series on their last Friday, which changes no verdict of the rule", ("03_Methods.tex",))
-    has("deposit: eleven tables", "eleven tables and a description file", ("S1_Series_SQL.tex",))
+    has("deposit: eleven tables", "eleven tables and a description file", ("S1_Provenance.tex",))
     has("deposit: eleven tables (Appendix A)", "eleven provenance tables and a description file", ("07_Appendix_A_Data.tex",))
     has("deposit: eleven tables (Methods)", "a set of eleven provenance tables: the origin of the stored gamma")
-    has("S1 Saturday share", "between 31\\% and 65\\% of the day's gross exposure", ("S1_Series_SQL.tex",))
+    has("S1 Saturday share", "between 31\\% and 65\\% of the day's gross exposure", ("S1_Provenance.tex",))
 
     # --- intraday open interest (Discussion, S4): intraday_oi_gamma.csv
     i = pv("intraday_oi_gamma.csv")
@@ -390,9 +390,9 @@ def check_provenance():
     check("intraday: gamma not equal (sum n_gamma_not_equal) and percent of n_gamma_both", (int(i.n_gamma_not_equal.sum()), round(100 * i.n_gamma_not_equal.sum() / i.n_gamma_both.sum(), 1)), (629281, 91.8))
     check("intraday: gamma differs by more than 1e-6 (sum n_gamma_differs_1e6) and percent", (int(i.n_gamma_differs_1e6.sum()), round(100 * i.n_gamma_differs_1e6.sum() / i.n_gamma_both.sum(), 1)), (383984, 56.0))
     check("intraday: median over days of the mean relative gamma difference, percent (mean_rel_gamma_diff)", round(100 * i.mean_rel_gamma_diff.median(), 1), 6.3)
-    has("S4 intraday pairs", "(685{,}324 pairs in all)", ("S4_Intraday.tex",))
-    has("S4 intraday gamma", "629{,}281 of the pairs (91.8\\%)", ("S4_Intraday.tex",))
-    has("S4 intraday", "629{,}281 of the pairs (91.8\\%) and differs by more than a relative $10^{-6}$ for 383{,}984 (56.0\\%), and the daily mean of the relative difference has a median of 6.3\\%", ("S4_Intraday.tex",))
+    has("S4 intraday pairs", "(685{,}324 pairs in all)", ("S3_Intraday.tex",))
+    has("S4 intraday gamma", "629{,}281 of the pairs (91.8\\%)", ("S3_Intraday.tex",))
+    has("S4 intraday", "629{,}281 of the pairs (91.8\\%) and differs by more than a relative $10^{-6}$ for 383{,}984 (56.0\\%), and the daily mean of the relative difference has a median of 6.3\\%", ("S3_Intraday.tex",))
 
     # --- stored series against the database (Methods, S1): series_vs_db.csv
     v = pv("series_vs_db.csv")
@@ -402,7 +402,7 @@ def check_provenance():
     nf = v[(v.series_key == "new_full") & (v.live_source == "gex.options_daily_summary")].set_index("symbol")
     check("series vs database: days compared for new_full (SPY, QQQ, IWM)", tuple(int(nf.days_compared[k]) for k in ("SPY", "QQQ", "IWM")), (4720, 3907, 4720))
     has("Methods series vs database", "(for the complete series, 4{,}720 days of SPY, 3{,}907 of QQQ and 4{,}720 of IWM)", ("03_Methods.tex",))
-    has("S1 series vs database", "for \\ident{new_full} these are 4{,}720 days of SPY, 3{,}907 of QQQ and 4{,}720 of IWM", ("S1_Series_SQL.tex",))
+    has("S1 series vs database", "for the complete series these are 4{,}720 days of SPY, 3{,}907 of QQQ and 4{,}720 of IWM", ("S1_Provenance.tex",))
 
     # --- recomputation from the extract (S1): series_from_extract.csv, extract_verification.csv, extract_manifest.csv
     r = pv("series_from_extract.csv")
@@ -422,10 +422,10 @@ def check_provenance():
     em = pv("extract_manifest.csv")
     ch = em[em.file.str.startswith("chains/")]
     check("extract: chain files and their rows (extract_manifest.csv file chains/*)", (len(ch), int(ch.rows.sum())), (54, 59280272))
-    has("S1 extract", "extract of 54 files (one per symbol and year, 59{,}280{,}272 rows", ("S1_Series_SQL.tex",))
-    has("S1 extract basis", "no day of any of the three symbols exceeds it and the largest relative difference is 1.2e-7", ("S1_Series_SQL.tex",))
-    has("S1 extract own value", "(85 days of SPY, 91 of QQQ and 79 of IWM) and the largest relative difference is 5.4e-5", ("S1_Series_SQL.tex",))
-    has("S1 extract exact series", "to within 1.5e-12 of the stored value", ("S1_Series_SQL.tex",))
+    has("S1 extract", "extract of 54 files (one per symbol and year, 59{,}280{,}272 rows", ("S1_Provenance.tex",))
+    has("S1 extract basis", "no day of any of the three symbols exceeds it and the largest relative difference is 1.2e-7", ("S1_Provenance.tex",))
+    has("S1 extract own value", "(85 days of SPY, 91 of QQQ and 79 of IWM) and the largest relative difference is 5.4e-5", ("S1_Provenance.tex",))
+    has("S1 extract exact series", "to within 1.5e-12 of the stored value", ("S1_Provenance.tex",))
     check("deposit: the provenance folder holds eleven CSV files and provenance.yaml (files in provenance/)", (len(list(PROV.glob("*.csv"))), (PROV / "provenance.yaml").exists()), (11, True))
 
 

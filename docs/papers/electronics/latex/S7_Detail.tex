@@ -9,7 +9,7 @@ Figure~\ref{fig:window} shows one window under four conventions, Table~\ref{tab:
 \centering
 \resultfigure{\figWindow}
 % src: figures/output/fig02_convention_window.json (extra.window_end); windows.csv.gz (clf_positive_days, clf_sign_flips, clf_avg_magnitude, clf_regime_type for window_end 2024-03-15, symbol SPY); series parquet net_gex of 2024-03-15
-\caption{One SPY 30-day window under four conventions (\ident{jan2026_phase4a}, \ident{call_only}, \ident{new_ex0dte}, \ident{new_full}), window ending 2024-03-15. Dashed lines mark the $\pm$\$5 billion magnitude threshold; the table under the bars gives the three criteria and the verdict for each convention. \textbf{Read this figure as:} the same 30 trading days receive different verdicts. The published inputs and the call-only series have 30 of 30 positive days, a mean $|\mathrm{GEX}|$ of \$23.56~billion, 0 sign flips, and are detected. The complete series has 23 positive days, 13 flips and a mean of \$6.66~billion, and the ex-0DTE series 26 positive days, 7 flips and \$3.87~billion; both are rejected as low conviction. On the last day the net GEX is $+$\$14.61~billion on the published inputs, $-$\$15.35~billion on the complete series and $-$\$4.51~billion without same-day expiries.}
+\caption{One SPY 30-day window under four conventions (the published inputs, the call-only series, the series without same-day expiries, the complete series), window ending 2024-03-15. Dashed lines mark the $\pm$\$5 billion magnitude threshold; the table under the bars gives the three criteria and the verdict for each convention. \textbf{Read this figure as:} the same 30 trading days receive different verdicts. The published inputs and the call-only series have 30 of 30 positive days, a mean $|\mathrm{GEX}|$ of \$23.56~billion, 0 sign flips, and are detected. The complete series has 23 positive days, 13 flips and a mean of \$6.66~billion, and the ex-0DTE series 26 positive days, 7 flips and \$3.87~billion; both are rejected as low conviction. On the last day the net GEX is $+$\$14.61~billion on the published inputs, $-$\$15.35~billion on the complete series and $-$\$4.51~billion without same-day expiries.}
 \label{fig:window}
 \end{figure}
 
@@ -18,7 +18,7 @@ Figure~\ref{fig:window} gives an example. The net GEX of SPY on 2024-03-15 is $+
 
 \begin{table}[H]
 \centering
-\caption{Same-day-expiry ablation, SPY, by year: share of the absolute net GEX contributed by same-day expiries (percent; a ratio of absolute net values, not a share of gross exposure), and detection rates (percent) of the classifier and of gpt-6-luna on \ident{new_full} and \ident{new_ex0dte}, over all windows that end in the year (in 2020 these include the 29 windows that end before 2020-02-13; Section~4.2 of the article). The McNemar p-values are exact tests on the non-overlapping subsample (Section~3.8 of the article), reported for 2024, 2025 and 2026 and for the pooled periods 2008--2019, 2020--2023 and 2024--2025; the other years have no test (--).}
+\caption{Same-day-expiry ablation, SPY, by year: share of the absolute net GEX contributed by same-day expiries (percent; a ratio of absolute net values, not a share of gross exposure), and detection rates (percent) of the classifier and of gpt-6-luna on the complete series and the series without same-day expiries, over all windows that end in the year (in 2020 these include the 29 windows that end before 2020-02-13; Section~4.2 of the article). The McNemar p-values are exact tests on the non-overlapping subsample (Section~3.8 of the article), reported for 2024, 2025 and 2026 and for the pooled periods 2008--2019, 2020--2023 and 2024--2025; the other years have no test (--).}
 \label{tab:ablation}
 \footnotesize
 \begin{tabular}{@{}lrrrrrrr@{}}
@@ -62,13 +62,13 @@ Year & of $|\mathrm{GEX}|$ & full & ex-0DTE & full & ex-0DTE & classifier & gpt-
 Series & Window set & Windows & Classifier detects (\%) & gpt-6-luna detects (\%) & Agreement (\%) \\
 \midrule
 % src: post_publication_2026_summary.csv definition=ends_in_2026 series_key=new_full symbol=SPY (label_source=classifier and llm: n_windows, n_detect, rate_pct, agree_with_clf_pct)
-\ident{new_full} & ends in 2026 & 194 & 22 (11.3) & 22 (11.3) & 100.0 \\
+Complete & ends in 2026 & 194 & 22 (11.3) & 22 (11.3) & 100.0 \\
 % src: post_publication_2026_summary.csv definition=entirely_2026 series_key=new_full symbol=SPY (label_source=classifier and llm: n_windows, n_detect, rate_pct, agree_with_clf_pct)
-\ident{new_full} & entirely in 2026 & 165 & 22 (13.3) & 22 (13.3) & 100.0 \\
+Complete & entirely in 2026 & 165 & 22 (13.3) & 22 (13.3) & 100.0 \\
 % src: post_publication_2026_summary.csv definition=ends_in_2026 series_key=new_ex0dte symbol=SPY (label_source=classifier and llm: n_windows, n_detect, rate_pct, agree_with_clf_pct)
-\ident{new_ex0dte} & ends in 2026 & 194 & 41 (21.1) & 41 (21.1) & 100.0 \\
+No same-day & ends in 2026 & 194 & 41 (21.1) & 41 (21.1) & 100.0 \\
 % src: post_publication_2026_summary.csv definition=entirely_2026 series_key=new_ex0dte symbol=SPY (label_source=classifier and llm: n_windows, n_detect, rate_pct, agree_with_clf_pct)
-\ident{new_ex0dte} & entirely in 2026 & 165 & 41 (24.8) & 41 (24.8) & 100.0 \\
+No same-day & entirely in 2026 & 165 & 41 (24.8) & 41 (24.8) & 100.0 \\
 \bottomrule
 \end{tabular}
 \end{table}
@@ -84,28 +84,28 @@ Series & Window set & Windows & Classifier detects (\%) & gpt-6-luna detects (\%
 \begin{figure}[H]
 \centering
 \resultfigure{\figThresholds}
-\caption{Sensitivity of the 2024--2025 detection rate to the persistence, magnitude and flip thresholds (45 threshold sets: persistence 60, 65, 70, 75 and 80\%, magnitude \$3, \$5 and \$7~billion, flip limit 3, 5 and 7; one panel per magnitude and flip limit, persistence on the horizontal axis) for the published inputs (\ident{jan2026_phase4a}) and the complete series (\ident{new_full}); the panel with the heavy frame holds the published thresholds. \textbf{Read this figure as:} the curve of the published inputs is flat at 100.0\% in all nine panels, and the curve of the complete series stays low and moves with the flip limit: it is highest, up to 29.3\%, with a limit of seven flips and lowest, 4.0\%, with three. At the published thresholds the complete series gives 12.0\%.}
+\caption{Sensitivity of the 2024--2025 detection rate to the persistence, magnitude and flip thresholds (45 threshold sets: persistence 60, 65, 70, 75 and 80\%, magnitude \$3, \$5 and \$7~billion, flip limit 3, 5 and 7; one panel per magnitude and flip limit, persistence on the horizontal axis) for the published inputs and the complete series; the panel with the heavy frame holds the published thresholds. \textbf{Read this figure as:} the curve of the published inputs is flat at 100.0\% in all nine panels, and the curve of the complete series stays low and moves with the flip limit: it is highest, up to 29.3\%, with a limit of seven flips and lowest, 4.0\%, with three. At the published thresholds the complete series gives 12.0\%.}
 \label{fig:thresholds}
 \end{figure}
 
 \begin{figure}[H]
 \centering
 \resultfigure{\figDeep}
-\caption{Pre-0DTE baseline, SPY, 2008--2019, with the 2008--2009 financial crisis and the 2018 volatility episode marked. (a) Detection rate by year of the classifier (lines) and gpt-6-luna (markers). (b) Gap between \ident{new_full} and \ident{new_ex0dte}. (c) Share of $|\mathrm{GEX}|$ carried by same-day expiries. \textbf{Read this figure as:} all three series stay at zero until 2013, when no 30-day mean reaches the \$5 billion criterion, and diverge as the same-day share in panel (c) rises, with the largest gap of 12.7 percentage points in 2017. The markers of gpt-6-luna lie close to the lines of the rule in every year. The whiskers are on the first series only; they are Wilson intervals that treat the overlapping windows as independent and are optimistic.}
+\caption{Pre-0DTE baseline, SPY, 2008--2019, with the 2008--2009 financial crisis and the 2018 volatility episode marked. (a) Detection rate by year of the classifier (lines) and gpt-6-luna (markers). (b) Gap between the complete series and the series without same-day expiries. (c) Share of $|\mathrm{GEX}|$ carried by same-day expiries. \textbf{Read this figure as:} all three series stay at zero until 2013, when no 30-day mean reaches the \$5 billion criterion, and diverge as the same-day share in panel (c) rises, with the largest gap of 12.7 percentage points in 2017. The markers of gpt-6-luna lie close to the lines of the rule in every year. The whiskers are on the first series only; they are Wilson intervals that treat the overlapping windows as independent and are optimistic.}
 \label{fig:deep}
 \end{figure}
 
 \subsection{Calendars, Flagged Windows and the Table of Windows}
 \label{sup:detail:windows}
 
-A span that covers a calendar gap of more than four days is flagged (a gap of five or more days is not a holiday weekend). The exchange closure of 2012-10-29 and 2012-10-30 (Hurricane Sandy) is such a gap without a missing trading day, so in each series that covers 2012 (\ident{new_full} and \ident{new_ex0dte} for the three symbols, and \ident{old_bs}) the 29 windows that span it are flagged although they are complete. The number of trading days of the symbol's master calendar (\path{gex.options_daily_summary}) that are absent from the series inside the span is stored with the window. A third detector compares the span with the NYSE trading calendar and stores the number of NYSE trading days that the series lacks inside it (\ident{nyse_missing_days}); it finds a single day that is absent from the series and from the master calendar alike, which the first two detectors cannot see. A flag marks a window but does not drop it, and flagged windows are kept in every rate.
+A span that covers a calendar gap of more than four days is flagged (a gap of five or more days is not a holiday weekend). The exchange closure of 2012-10-29 and 2012-10-30 (Hurricane Sandy) is such a gap without a missing trading day, so in each series that covers 2012 (the complete series and the series without same-day expiries for the three symbols, and the Black--Scholes-gamma series) the 29 windows that span it are flagged although they are complete. The number of trading days of the symbol's master calendar (the dates of the daily table) that are absent from the series inside the span is stored with the window. A third detector compares the span with the NYSE trading calendar and stores the number of NYSE trading days that the series lacks inside it (the count of missing NYSE days); it finds a single day that is absent from the series and from the master calendar alike, which the first two detectors cannot see. A flag marks a window but does not drop it, and flagged windows are kept in every rate.
 % src: condensed/windows.csv.gz series_key=new_full (window_end of the windows with nyse_missing_days > 0: 2018-11, 2018-12, 2019-09, 2019-10, 2020-06 to 2020-08 for SPY, plus 2024-10 and 2024-11 for QQQ); series parquet new_full_SPY (calendar gaps above four days: 2012-10-26 to 2012-10-31, 2019-08-30 to 2019-09-04)
 The gap detector fires on two spans of the complete series, the closure of 2012-10-29 and 2012-10-30, when no day is missing, and the absence of 2019-09-03; the NYSE detector fires on 2018-11-06, 2019-09-03 and 2020-06-23 for all three symbols and on 2024-09-30 for QQQ.
 
 % src: series parquet new_full_SPY against old_bs_SPY (trading_date): 53 days of new_full that old_bs lacks = 19 (spot-filled days of 2009 to 2018, series_metadata spot_fill.days) + 2 (2023-07-12, 2024-03-11) + 26 (2026-01-02 to 2026-02-09) + 1 (2026-05-06) + 5 (2026-10-05 to 2026-10-09)
-Windows use the rows of each series (rule A, Section~3.4 of the article), so the calendars matter. The series \ident{old_bs} lacks 53 trading days of the complete series for SPY: the 19 days of 2009 to 2018 and the day 2026-05-06 that were added to the daily table on 2026-11-03 (Section~3.3 of the article), 2023-07-12, 2024-03-11, the 26 trading days from 2026-01-02 to 2026-02-09, and the 5 days from 2026-10-05 to 2026-10-09. The January calendar lacks 2023-07-12 and 2024-03-11; both dates are in the complete series. For the intraday series, the \ident{market_close} slot (20:00:59 UTC) equals the end-of-day row on the 51 regular days, so the independent late-session observation is \ident{final_rush}. The irregular days 2026-07-29, 2026-08-03 and 2026-09-14 are excluded (Section~S4 of the Supplementary Materials).
+Windows use the rows of each series (Section~3.4 of the article), so the calendars matter. The Black--Scholes-gamma series lacks 53 trading days of the complete series for SPY: the 19 days of 2009 to 2018 and the day 2026-05-06 that were added to the daily table on 2026-11-03 (Section~3.3 of the article), 2023-07-12, 2024-03-11, the 26 trading days from 2026-01-02 to 2026-02-09, and the 5 days from 2026-10-05 to 2026-10-09. The January calendar lacks 2023-07-12 and 2024-03-11; both dates are in the complete series. For the intraday series, the market-close slot (20:00:59 UTC) equals the end-of-day row on the 51 regular days, so the independent late-session observation is the late-session snapshot. The irregular days 2026-07-29, 2026-08-03 and 2026-09-14 are excluded (Section~S3 of the Supplementary Materials).
 
-The composite intraday windows (rule T0, key \ident{intraday_t0}) take the \ident{new_full} values for days $T{-}29$ to $T{-}1$ and the \ident{final_rush} value at $T{+}0$. A day without a finite value is left out of a rebuilt series before the windows are cut, and stops the window build for the recovered January and Phase 3 and 4 inputs, which must stay as they were sent; no stored series has such a day, so no window holds a missing value.
+The composite intraday windows take the complete series values for days $T{-}29$ to $T{-}1$ and the late-session snapshot value at $T{+}0$. A day without a finite value is left out of a rebuilt series before the windows are cut, and stops the window build for the recovered published and baseline inputs, which must stay as they were sent; no stored series has such a day, so no window holds a missing value.
 
 Table~\ref{tab:windows} gives the 38{,}592 windows.
 
@@ -121,22 +121,22 @@ Table~\ref{tab:windows} gives the 38{,}592 windows.
 \cmidrule(l){6-9}
 Series key & Symbol & Rule & Windows & Window ends & Gap $>4$ d & Master & NYSE & Either \\
 \midrule
-\ident{jan2026_phase4a} & SPY & J & 1{,}476 & 2020-02-13 to 2025-12-31 & 0 & 58 & 87 & 87 \\
-\ident{call_only} & SPY & A & 1{,}672 & 2020-02-13 to 2026-10-09 & 0 & 0 & 29 & 29 \\
-\ident{old_bs} & SPY & A & 4{,}638 & 2008-02-13 to 2026-10-02 & 116 & 389 & 476 & 505 \\
-\ident{new_full} & IWM & A & 4{,}691 & 2008-02-13 to 2026-10-09 & 58 & 0 & 87 & 116 \\
-\ident{new_full} & QQQ & A & 3{,}878 & 2011-05-04 to 2026-10-09 & 58 & 0 & 116 & 145 \\
-\ident{new_full} & SPY & A & 4{,}691 & 2008-02-13 to 2026-10-09 & 58 & 0 & 87 & 116 \\
-\ident{new_ex0dte} & IWM & A & 4{,}691 & 2008-02-13 to 2026-10-09 & 58 & 0 & 87 & 116 \\
-\ident{new_ex0dte} & QQQ & A & 3{,}878 & 2011-05-04 to 2026-10-09 & 58 & 0 & 116 & 145 \\
-\ident{new_ex0dte} & SPY & A & 4{,}691 & 2008-02-13 to 2026-10-09 & 58 & 0 & 87 & 116 \\
-\ident{intraday_t0} & SPY & T0 & 51 & 2026-07-27 to 2026-10-09 & 0 & 0 & 0 & 0 \\
-\ident{new_full_scaled} & IWM & A & 1{,}672 & 2020-02-13 to 2026-10-09 & 0 & 0 & 29 & 29 \\
-\ident{new_full_scaled} & QQQ & A & 1{,}671 & 2020-02-13 to 2026-10-09 & 0 & 0 & 58 & 58 \\
-\ident{p3_2024} & SPY & J & 223 & 2024-02-13 to 2024-12-31 & 0 & 0 & 0 & 0 \\
-\ident{p3_2024_dated} & SPY & J & 223 & 2024-02-13 to 2024-12-31 & 0 & 0 & 0 & 0 \\
-\ident{p4_2020} & SPY & J & 223 & 2020-02-13 to 2020-12-31 & 0 & 0 & 29 & 29 \\
-\ident{p4_2020_dated} & SPY & J & 223 & 2020-02-13 to 2020-12-31 & 0 & 0 & 29 & 29 \\
+Published inputs & SPY & J & 1{,}476 & 2020-02-13 to 2025-12-31 & 0 & 58 & 87 & 87 \\
+Call-only & SPY & A & 1{,}672 & 2020-02-13 to 2026-10-09 & 0 & 0 & 29 & 29 \\
+Black--Scholes & SPY & A & 4{,}638 & 2008-02-13 to 2026-10-02 & 116 & 389 & 476 & 505 \\
+Complete & IWM & A & 4{,}691 & 2008-02-13 to 2026-10-09 & 58 & 0 & 87 & 116 \\
+Complete & QQQ & A & 3{,}878 & 2011-05-04 to 2026-10-09 & 58 & 0 & 116 & 145 \\
+Complete & SPY & A & 4{,}691 & 2008-02-13 to 2026-10-09 & 58 & 0 & 87 & 116 \\
+No same-day & IWM & A & 4{,}691 & 2008-02-13 to 2026-10-09 & 58 & 0 & 87 & 116 \\
+No same-day & QQQ & A & 3{,}878 & 2011-05-04 to 2026-10-09 & 58 & 0 & 116 & 145 \\
+No same-day & SPY & A & 4{,}691 & 2008-02-13 to 2026-10-09 & 58 & 0 & 87 & 116 \\
+the late-session windows & SPY & T0 & 51 & 2026-07-27 to 2026-10-09 & 0 & 0 & 0 & 0 \\
+Scaled complete & IWM & A & 1{,}672 & 2020-02-13 to 2026-10-09 & 0 & 0 & 29 & 29 \\
+Scaled complete & QQQ & A & 1{,}671 & 2020-02-13 to 2026-10-09 & 0 & 0 & 58 & 58 \\
+2024 baseline & SPY & J & 223 & 2024-02-13 to 2024-12-31 & 0 & 0 & 0 & 0 \\
+2024 baseline, dated & SPY & J & 223 & 2024-02-13 to 2024-12-31 & 0 & 0 & 0 & 0 \\
+2020 baseline & SPY & J & 223 & 2020-02-13 to 2020-12-31 & 0 & 0 & 29 & 29 \\
+2020 baseline, dated & SPY & J & 223 & 2020-02-13 to 2020-12-31 & 0 & 0 & 29 & 29 \\
 \midrule
 Total & & & 38{,}592 & & 464 & 447 & 1{,}317 & 1{,}520 \\
 \bottomrule

@@ -19,7 +19,7 @@
 \renewcommand{\thesection}{S\arabic{section}}
 \renewcommand{\thetable}{S\arabic{table}}
 \renewcommand{\thefigure}{S\arabic{figure}}
-\emergencystretch=3em  % the long file paths of Section S1 cannot all break
+\emergencystretch=3em  % long identifiers in some tables cannot all break
 % Figure registry of the supplement (stems of ../figures/output/<stem>.png).
 \newcommand{\figCross}{fig09_cross_asset}
 \newcommand{\figIntraday}{fig11_intraday_vs_eod}
@@ -42,13 +42,12 @@
 \date{}
 \begin{document}
 \maketitle
-\input{./S1_Series_SQL}
-\input{./S2_Run_Ledger}
-\input{./S3_Cross_Asset}
-\input{./S4_Intraday}
-\input{./S5_Fidelity}
-\input{./S6_Prompt}
-\input{./S7_Tables}
-\input{./S8_Detail}
-\input{./S9_Stored_Analyses}
+\input{./S1_Provenance}
+\input{./S2_Cross_Asset}
+\input{./S3_Intraday}
+\input{./S4_Fidelity}
+\input{./S5_Prompt}
+\input{./S6_Tables}
+\input{./S7_Detail}
+\input{./S8_Stored_Analyses}
 \end{document}

@@ -1,0 +1,113 @@
+% Moved out of the Supplementary Materials of Paper A on 2026-12-21 (issue #318, part A6): the model and API configuration, the output schema and the request body (old Sections S6.1, S6.3 and S6.4).
+% Source: latex/S6_Prompt.tex as of the branch of part A5. Re-run documentation, kept in the repository and not compiled with the paper.
+
+\subsection{Model and API Configuration}
+\label{app:prompt:config}
+
+% src: scripts/validation/electronics/common.py BATCH_MAX_REQUESTS=1500, MAX_COMPLETION_TOKENS=4000, RETRY_MAX_COMPLETION_TOKENS=8000; cost_ledger.yaml pricing_usd_per_mtok gpt-6-luna batch input 0.05 output 0.25 (standard 0.1/0.5); 02_decisions_log.md line 60 (model created 2026-09-14T17:15:02Z); reasoning effort medium
+\begin{itemize}[leftmargin=*,labelsep=5.5mm]
+\item \textbf{Model:} \ident{gpt-6-luna}, an OpenAI model alias without a dated snapshot. The creation timestamp of the model object (2026-09-14) is stored with every run and the response identifier with every answer. The published run used \ident{o4-mini-2025-04-16}.
+\item \textbf{Access:} OpenAI Batch API, endpoint \path{/v1/chat/completions}, completion window of 24 hours, at most 1{,}500 requests per batch job. Each input line is one request that carries the key \texttt{<arm>|<symbol>|<window\_end>} in \ident{custom_id}; a test-retest duplicate adds the suffix \texttt{\#rep1}, and its arm is stored as \texttt{<arm>\#rep1}.
+\item \textbf{Reasoning effort:} \ident{medium}, the default effort of o4-mini in the published run.
+\item \textbf{Maximum completion tokens:} 4{,}000; reasoning tokens count against the limit. An answer that ends with \ident{finish_reason} = \ident{length} is requested once more with 8{,}000.
+\item \textbf{Response format:} the strict JSON schema of Section~\ref{app:prompt:schema}. The earlier runs requested the same nine fields in the prompt text only; this is the one protocol change of the study.
+\item \textbf{Not sent:} temperature, seed, system message, tools and stop sequences.
+\item \textbf{Parsing:} an answer is parsed as JSON; a second attempt tolerates raw control characters inside strings, and a last fallback extracts the JSON object from free text. The parse status of every answer (\ident{ok}, \ident{fallback}, \ident{failed} or \ident{missing}) is stored.
+\item \textbf{Prices:} USD 0.05 per million input tokens and USD 0.25 per million output tokens on Batch, twice that on the standard API; the cost of the study is an estimate at these list prices.
+\end{itemize}
+
+Identical requests need not return identical answers, because no seed is sent to gpt-6-luna. The test-retest duplicates of Section~3.6 of the article measure this variation, and the deterministic rule, not the model, supplies the reference label of each window.
+
+\subsection{Output Schema}
+\label{app:prompt:schema}
+
+The answer is constrained by the following strict JSON schema, passed as \ident{response_format}. With \ident{strict} set, the model can neither omit nor add a field. The boolean \ident{regime_detected} is the primary label of the study and \ident{regime_type} the secondary one; the counts, the mean magnitude and the persistence are the model's own report and are compared with the values of the rule (Section~4.6 of the article).
+
+\begin{lstlisting}[style=appcode]
+{
+  "type": "json_schema",
+  "json_schema": {
+    "name": "regime_classification",
+    "strict": true,
+    "schema": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "regime_detected": {
+          "type": "boolean"
+        },
+        "regime_type": {
+          "type": "string",
+          "enum": [
+            "persistent_positive",
+            "persistent_negative",
+            "transitional",
+            "low_conviction"
+          ]
+        },
+        "positive_days": {
+          "type": "integer"
+        },
+        "negative_days": {
+          "type": "integer"
+        },
+        "avg_magnitude_billions": {
+          "type": "number"
+        },
+        "sign_flips": {
+          "type": "integer"
+        },
+        "persistence_pct": {
+          "type": "number"
+        },
+        "confidence": {
+          "type": "integer"
+        },
+        "reasoning": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "regime_detected",
+        "regime_type",
+        "positive_days",
+        "negative_days",
+        "avg_magnitude_billions",
+        "sign_flips",
+        "persistence_pct",
+        "confidence",
+        "reasoning"
+      ]
+    }
+  }
+}
+\end{lstlisting}
+
+\subsection{Request Body}
+\label{app:prompt:request}
+
+Each line of a batch input file is one request of the following form.
+
+\begin{lstlisting}[style=appcode]
+{
+  "custom_id": "<arm>|<symbol>|<window_end>",
+  "method": "POST",
+  "url": "/v1/chat/completions",
+  "body": {
+    "model": "gpt-6-luna",
+    "messages": [
+      {
+        "role": "user",
+        "content": "<prompt text of Section S6.2>"
+      }
+    ],
+    "max_completion_tokens": 4000,
+    "reasoning_effort": "medium",
+    "response_format": {
+      "type": "json_schema",
+      "json_schema": "<schema of Section S6.3>"
+    }
+  }
+}
+\end{lstlisting}
+

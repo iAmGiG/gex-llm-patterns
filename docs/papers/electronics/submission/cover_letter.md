@@ -17,7 +17,7 @@ doi:10.1007/978-3-032-30801-6_10). That paper and our IEEE BigData 2025 workshop
 article, "Temporal Obfuscation Testing for LLM Structural Reasoning: From Single-Day Dealer Constraints to Persistent
 Market Regimes" (*JRFM* 2026, 19(6), 382, doi:10.3390/jrfm19060382). All three are cited (Section 1). The present
 article reuses only the regime criteria and the prompt of the conference paper, restated in Section 3.1 and
-Section S6 of the Supplementary Materials. Its experiments, results, figures and tables are new. Relative to all three publications it adds:
+Section S5 of the Supplementary Materials. Its experiments, results, figures and tables are new. Relative to all three publications it adds:
 
 1. the provenance and definition of the daily input series, with six series assembled from recovered, archived and
    rebuilt data;
