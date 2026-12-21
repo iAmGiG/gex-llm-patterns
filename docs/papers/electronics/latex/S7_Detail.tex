@@ -25,7 +25,7 @@ Figure~\ref{fig:window} gives an example. The net GEX of SPY on 2024-03-15 is $+
 \toprule
  & 0DTE share & \multicolumn{2}{c}{Classifier} & \multicolumn{2}{c}{gpt-6-luna} & \multicolumn{2}{c}{McNemar p} \\
 \cmidrule(lr){3-4}\cmidrule(lr){5-6}\cmidrule(lr){7-8}
-Year & of $|\mathrm{GEX}|$ & Complete & No same-day & Complete & No same-day & classifier & gpt-6-luna \\
+Year & of $|\mathrm{GEX}|$ & Complete & \shortstack{No\\same-day} & Complete & \shortstack{No\\same-day} & classifier & gpt-6-luna \\
 \midrule
 % src: ex0dte_decomposition.csv symbol=SPY scope=year year=2020 (abs_0dte_share_pct, rate_full_pct, rate_ex0dte_pct, llm_rate_full_pct, llm_rate_ex0dte_pct)
 2020 & 25.7 & 22.2 & 10.7 & 22.2 & 10.7 & -- & -- \\
@@ -114,7 +114,7 @@ Table~\ref{tab:windows} gives the 38{,}592 windows.
 \caption{Windows per series and symbol. The rule is Master (30 consecutive rows of a series that follows the master calendar), Own (the same for a series with its own calendar) or Composite (the composite intraday windows). The last four columns count windows whose widest calendar gap exceeds four days (Gap), windows with at least one master-calendar day absent from the series (Master), windows with at least one NYSE trading day absent from the series (NYSE), and windows with any of the three flags (Either). Flagged windows are kept.}
 \label{tab:windows}
 \footnotesize
-\setlength{\tabcolsep}{3pt}
+\setlength{\tabcolsep}{2pt}
 \begin{tabular}{@{}llcrlrrrr@{}}
 \toprule
  & & & & & \multicolumn{4}{c}{Windows flagged by} \\
