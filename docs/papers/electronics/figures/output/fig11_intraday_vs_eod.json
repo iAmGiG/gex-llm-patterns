@@ -1,14 +1,12 @@
 {
   "argv": [
-    "fig11_intraday_vs_eod.py",
-    "--tables-dir",
-    "data/backups/gex_llm/tables"
+    "fig11_intraday_vs_eod.py"
   ],
   "code": [
     {
-      "git": "clean",
+      "git": "modified",
       "path": "docs/papers/electronics/figures/scripts/fig11_intraday_vs_eod.py",
-      "sha256": "c511ab71493d75bbf4980985b86d1a3bba52d881543cdf0a25cb4eb2bf9f6d1e"
+      "sha256": "082771f62c303397efaaf31d8edb0011a632e0430f5f7f36c45d0a3c39f4d290"
     },
     {
       "git": "clean",
@@ -21,12 +19,12 @@
       "sha256": "3825ef3f7414230b9dc15057a9df9e2a293053b7d5766c4c72d2a60c4fe60888"
     },
     {
-      "git": "modified",
+      "git": "clean",
       "path": "docs/papers/electronics/figures/scripts/theme.py",
       "sha256": "e6c7b1e5baf8c2ceddae9728d191758517ffef6cd854369ac13c055432458f00"
     },
     {
-      "git": "modified",
+      "git": "clean",
       "path": "scripts/validation/electronics/common.py",
       "sha256": "a6da849b13555d85500958e5192d2e904e6ce239c3ac7ae77257f06ac01a901f"
     }
@@ -55,24 +53,24 @@
     ]
   },
   "figure": "fig11_intraday_vs_eod",
-  "generated_utc": "2026-11-25T02:12:59+00:00",
+  "generated_utc": "2026-12-21T15:39:58+00:00",
   "git_dirty": true,
   "git_dirty_tracked": true,
-  "git_sha": "f23906cc37dd608ef783d8544b2de4267a00b7be",
+  "git_sha": "f3068628a34b0e19c69a6c0649f5f0b6564bdeaa",
   "outputs": {
     "pdf": {
-      "bytes": 25101,
+      "bytes": 25212,
       "path": "docs/papers/electronics/figures/output/fig11_intraday_vs_eod.pdf",
-      "sha256": "f9158ba5c145c94a78134cfddac4b3239275df04023fd08f519fc42c64351622"
+      "sha256": "9e97f5c749c269f81a0c1643f729f7b126667de59b1bb768a436408db07abe10"
     },
     "png": {
-      "bytes": 274475,
+      "bytes": 279269,
       "path": "docs/papers/electronics/figures/output/fig11_intraday_vs_eod.png",
       "pixels": [
         1842,
         1620
       ],
-      "sha256": "3cb5ffe4fc8db9918f99560c2a16c6bd5b93b28695b40587b22c603da9cc1bc0"
+      "sha256": "2558b599ee20a274dae386cbfedec4ed61a3a100dc833dc270211c29055622c0"
     }
   },
   "results": {
@@ -104,10 +102,10 @@
   ],
   "versions": {
     "matplotlib": "3.10.8",
-    "numpy": "2.4.6",
-    "pandas": "2.3.3",
+    "numpy": "2.5.4",
+    "pandas": "3.1.1",
     "pillow": "12.1.0",
-    "pyarrow": "23.0.0",
+    "pyarrow": "26.0.1",
     "python": "3.12.12",
     "pyyaml": "6.0.3"
   }

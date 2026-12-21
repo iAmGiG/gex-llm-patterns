@@ -52,10 +52,8 @@ RESULT_LABELS: Dict[str, str] = {
     "post_publication_2026": "post-publication period", "intraday": "intraday check", "stats": "overlap-aware inference",
     "cost_ledger": "cost ledger",
 }
-STORED_IN = ("Every series value, window, label and answer is stored in the parquet tables series, windows, runs and detections "
-             "(loaded into backups.gex_llm_regime_*), with the raw Batch and local files. Counts from results/report.yaml.")
-STORED_IN_HOSTED = ("Every series value, window, label and answer is stored in the parquet tables series, windows, runs and detections "
-                    "(loaded into backups.gex_llm_regime_*), with the raw Batch files. Counts from results/report.yaml.")
+STORED_IN = ("Every series value, window, label and answer is stored, with the raw Batch and local files. Counts from the stored result files.")
+STORED_IN_HOSTED = ("Every series value, window, label and answer is stored, with the raw Batch files. Counts from the stored result files.")
 
 
 # --------------------------------------------------------------------------- data

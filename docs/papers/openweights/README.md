@@ -27,7 +27,7 @@ Nothing under `docs/papers/electronics/` is edited by this folder; the figures r
 | `latex/01_Introduction` .. `06_Conclusion` | introduction (setting, four research questions, contributions), related work (issue #297), methods, discussion, conclusion |
 | `latex/04_01_Overview` .. `04_08_Cost` | results: overview table and figure, gpt-oss-20b, Llama 3.1 8B, Qwen3-8B, departures, schema order (reasoning first), repeats and sampling (temperature 0), cost |
 | `latex/07_Appendix_A_Schema` | field orders of the JSON schema (verdict first, reasoning first) |
-| `latex/Regan_Xie_OpenWeights_Supplement.tex` + `S1_Run_Ledger`, `S2_Detail`, `S3_Engine` | local run ledgers (Tables S1-S3), per-model tables (S4-S6), unanswered windows of Qwen3-8B (S7-S10), engine settings (S11) |
+| `latex/Regan_Xie_OpenWeights_Supplement.tex` + `S1_Detail` | per-model detail and the unanswered windows of Qwen3-8B (Tables S1-S7); the run ledgers and the engine settings moved to `extra/supplement_run_ledger.tex` and `extra/supplement_engine.tex` on 2026-12-21 (issue #318) |
 | `latex/references.bib` | own bibliography: entries copied from the Electronics bib, plus six new ones verified on 2026-11-23 (see the header of the file) |
 | `figures/scripts/` | `figopen.py` (model registry, output folder, manifest), `bf01`..`bf05` scripts, `run_all.py` (own registry) |
 | `figures/output/` | PNG (300 dpi), PDF and a provenance manifest per figure |
