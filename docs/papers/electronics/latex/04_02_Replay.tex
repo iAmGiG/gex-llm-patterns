@@ -25,7 +25,7 @@ Across the 45 threshold sets of Figure~S5 the rate on the published inputs stays
 \setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}lrrrrrr@{}}
 \toprule
-Year & Published & \ident{jan2026_phase4a} & \ident{call_only} & \ident{old_bs} & \ident{new_ex0dte} & \ident{new_full} \\
+Year & Published & Published inputs & Call-only & Black--Scholes & No same-day & Complete \\
 \midrule
 % src: detection_by_year.csv year=2020: label_source=llm arm=r1_o4mini (26/213), classifier series_key=jan2026_phase4a (27/223) and call_only (202/223); old_bs, new_ex0dte and new_full restricted to window_end >= 2020-02-13 from condensed/windows.csv.gz (symbol SPY, clf_should_detect: 20/223, 6/223, 27/223); the all-window values of 2020 (42/252, 27/252, 56/252) are in Table S8 (tab:app:replay)
 2020 & 12.2 (26/213) & 12.1 (27/223) & 90.6 (202/223) & 9.0 (20/223) & 2.7 (6/223) & 12.1 (27/223) \\
@@ -46,7 +46,7 @@ Year & Published & \ident{jan2026_phase4a} & \ident{call_only} & \ident{old_bs} 
 \begin{figure}[!htbp]
 \centering
 \resultfigure{\figReplay}
-\caption{Detection rate by year, SPY, 2020--2025: the published o4-mini labels and the deterministic rule replayed on the published inputs (\ident{jan2026_phase4a}), the call leg only (\ident{call_only}), the pre-rebuild archive (\ident{old_bs}) and the complete series without and with same-day expiries (\ident{new_ex0dte}, \ident{new_full}), with 95\% Wilson intervals. \textbf{Read this figure as:} the published labels and the rule on the published inputs agree window by window. In 2024 and 2025 the bars of the published inputs, the call-only series and the archive stand at 100\%, and the two bars of the complete series stand at 13.1\% and 10.3\% in 2024 and 16.4\% and 13.6\% in 2025. In 2020 the bars of the archive and of the complete series count the 223 windows that end from 2020-02-13, the span of the published inputs; on all 252 windows the complete series gives 22.2\% (Table~S8). The Wilson intervals are optimistic because the overlapping windows of a year are treated as independent.}
+\caption{Detection rate by year, SPY, 2020--2025: the published o4-mini labels and the deterministic rule replayed on the published inputs, the call leg only, the Black--Scholes-gamma series and the complete series without and with same-day expiries, with 95\% Wilson intervals. \textbf{Read this figure as:} the published labels and the rule on the published inputs agree window by window. In 2024 and 2025 the bars of the published inputs, the call-only series and the archive stand at 100\%, and the two bars of the complete series stand at 13.1\% and 10.3\% in 2024 and 16.4\% and 13.6\% in 2025. In 2020 the bars of the archive and of the complete series count the 223 windows that end from 2020-02-13, the span of the published inputs; on all 252 windows the complete series gives 22.2\% (Table~S8). The Wilson intervals are optimistic because the overlapping windows of a year are treated as independent.}
 \label{fig:replay}
 \end{figure}
 
