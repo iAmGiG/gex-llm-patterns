@@ -8,7 +8,7 @@ Table~\ref{tab:cost} summarizes what the three models and their variants cost (t
 
 \begin{table}[!t]
 \centering
-\caption{Requests, tokens and GPU time of the local runs: the three models, then the three variants of Section~\ref{sec:methods:variants} (reasoning first on the seven arms; temperature 0 on \ident{bridge_jan} only). Requests include pilots, repeats and retries. Mean completion tokens (reasoning tokens included), unanswered windows and repeats refer to the arms of the row; gpt-6-luna is a reference from Paper A. Unanswered windows have no parsed answer after the retry. GPU hours are the engine time of all runs, summed; elapsed hours are the time during which at least one engine of the model was running, on shared GPUs (not given for totals).}
+\caption{Requests, tokens and GPU time of the local runs: the three models, then the three variants of Section~\ref{sec:methods:variants} (reasoning first on the seven conditions; temperature 0 on the bridge condition only). Requests include pilots, repeats and retries. Mean completion tokens (reasoning tokens included), unanswered windows and repeats refer to the conditions of the row; gpt-6-luna is a reference from Paper A. Unanswered windows have no parsed answer after the retry. GPU hours are the engine time of all runs, summed; elapsed hours are the time during which at least one engine of the model was running, on shared GPUs (not given for totals).}
 % src: as the comment above
 \label{tab:cost}
 \footnotesize
